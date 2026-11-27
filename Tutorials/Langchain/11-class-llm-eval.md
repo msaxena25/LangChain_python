@@ -372,6 +372,7 @@ You monitor:
 4. Analyze failures and improve the application.
 
 ------
+
 # Post-Deployment Risks in AI Applications
 
 ## 1. Unanticipated Inputs

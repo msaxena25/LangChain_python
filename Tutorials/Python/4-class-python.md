@@ -667,3 +667,56 @@ def withdraw_with_lock(amount: int, transaction_name: str):
   with lock:
     # transaction code..
 ```
+
+# next() method
+
+In Python, `next() is a built-in function` used to get the next item from an iterator.
+
+```py
+numbers = iter([10, 20, 30, 40, 50])
+
+print(next(numbers))  # 10
+print(next(numbers))  # 20
+```
+
+here **iter() method** - Used to create an iterator from an iterable.
+
+**What happens when items are finished?**
+
+When there are no more items, Python raises `StopIteration`.
+
+```py
+print(next(numbers))  # StopIteration error
+```
+
+## Where is it useful?
+
+- Reading data one item at a time.
+- Working with generators.
+- Processing large datasets without loading everything into memory.
+- Working with iterators and streaming data.
+
+## use case
+
+```py
+ground_truth = next(
+    (item["ground_truth"] for item in evaluation_dataset if item["question"] == question),
+    None,
+)
+```
+
+- In this code, next() is used to `find and return the first matching` ground_truth value from evaluation_dataset.
+- Automatically stops at the first matching item.
+
+**Without next method**
+
+```py
+ground_truth = None
+
+for item in evaluation_dataset:
+    if item["question"] == question:
+        ground_truth = item["ground_truth"]
+        break
+```
+
+------

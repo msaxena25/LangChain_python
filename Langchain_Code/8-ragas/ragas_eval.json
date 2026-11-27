@@ -1,0 +1,26 @@
+{
+    "evaluation_info": {
+        "ragas_version": "0.4.4",
+        "llm": "llama3.1:8b",
+        "embedding_model": "nomic-embed-text:v1.5"
+    },
+    "results": [
+        {
+            "question": "What is the company's annual leave policy?",
+            "generated_answer": "Employees receive 20 days of annual paid leave.",
+            "ground_truth": "\nEmployees receive 20 days of annual paid leave.\nThey can carry forward up to 5 unused days.\n",
+            "retrieved_contexts": [
+                "\n    The company provides health insurance and medical benefits to employees.\n    ",
+                "\n    Employees receive 20 days of annual paid leave.\n    ",
+                "\n    Employees can carry forward up to 5 unused annual leave days.\n    "
+            ],
+            "scores": {
+                "answer_correctness": 0.74,
+                "faithfulness": 1.0,
+                "answer_relevancy": 0.75,
+                "context_recall": 1.0,
+                "context_precision": 0.5
+            }
+        }
+    ]
+}
