@@ -1,0 +1,8 @@
+langchain
+langchain-openai
+python-dotenv
+langchain-ollama
+langchain-text-splitters
+pydantic
+pypdf
+langchain-community
