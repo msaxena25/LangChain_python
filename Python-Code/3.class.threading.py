@@ -1,7 +1,7 @@
 import threading
 import time
 
-"""
+
 
 def task():
     print("Task started")
@@ -136,7 +136,7 @@ end
 thread 1 end
 '''
 
-"""
+
 
 #-------------------------------
 

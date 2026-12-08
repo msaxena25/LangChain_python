@@ -85,7 +85,7 @@ greet("Mohit")
 
 Method overloading means defining multiple methods with the same name but different parameters.
 
-In Java, this works:
+In `Java`, this works:
 
 ```java
 add(int a, int b)   
@@ -196,7 +196,7 @@ You don't need to declare the variable type or use a special keyword.
 
 Important: Python doesn't have a built-in `const` keyword. Uppercase names such as `PI` are a convention indicating that a value should not be changed.
 
-## 2. How scope works in Python
+## How scope works in Python
 
 Python follows the **LEGB** rule for resolving variable names:
 
@@ -355,7 +355,7 @@ student.display()
 - `Student("Mohit", 34)` — creates an object and initializes it.
 - `display()` — an instance method.
 
-### Why is there no `new` keyword?
+### Why there is no `new` keyword?
 
 Python's class-call syntax handles object creation directly. When you write `Student("Mohit", 34)`, Python creates an instance and initializes it.
 
@@ -523,7 +523,7 @@ These are especially important when working with APIs, JSON, and LangChain.
 
 A. List — `list`
 
-Ordered, mutable, allows duplicates.
+Ordered, mutable, allows duplicates. Useful for dynamic data allocation.
 
 ```py
 languages = ["Python", "JavaScript", "Python"]
@@ -810,7 +810,7 @@ print(bool("   ".strip()))  # False
 
 Stores multiple items. **Ordered, mutable, duplicates allowed.**
 
-```
+```py
 fruits = ["apple", "banana", "mango"]
 
 fruits.append("grape")  # Add
@@ -827,7 +827,7 @@ Methods: `append()`, `extend()`, `insert()`, `remove()`, `pop()`, `sort()`.
 
 Stores multiple items. **Ordered, immutable, duplicates allowed.**
 
-```
+```py
 colors = ("red", "green", "blue")
 
 print(colors[0])          # red

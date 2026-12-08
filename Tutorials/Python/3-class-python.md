@@ -538,8 +538,8 @@ Named values: {'city': 'Noida', 'role': 'Engineer'}
 
 In Python, * and ** are used for unpacking, but they unpack different kinds of data:
 
-- * → unpacks an iterable, such as a list or tuple.
-- ** → unpacks a dictionary into keyword arguments.
+- `*` → unpacks an iterable, such as a list or tuple.
+- `**` → unpacks a dictionary into keyword arguments.
 
 ```py
 
@@ -621,7 +621,7 @@ print(not False)         # True
 
 # Define types for a variable
 
-**type for a variable** - ype for a variablePython allows you to write type hints using `variable: type = value`.
+**type for a variable** - Python allows you to write type hints using `variable: type = value`.
 
 **types for collections** - Collections hold multiple values. The most common ones are lists, dictionaries, tuples, and sets.
 
@@ -690,7 +690,8 @@ skills: set[str] = {"Python", "React", "Angular"}
 ```py
 user_id: str | int = 101
 user_id = "USER101"
-city: str | None = Nonecity = "Delhi"
+city: str | None = None
+city = "Delhi"
 
 from typing import Literal
 sentiment: Literal["positive", "negative", "neutral"] = "positive"
@@ -1074,7 +1075,7 @@ print(product.name)  # Laptop
 print(product)       # Product(name='Laptop', price=50000, quantity=2)
 ```
 
-# Understand `__repr__() & `__eq__()`
+# Understand `__repr__() & __eq__()`
 
 ## 1. `__repr__()` — Useful object representation
 
@@ -1107,7 +1108,7 @@ class Product:
         self.price = price
 
     def __repr__(self):
-        return f"Product(name={self.name!r}, price={self.price})"
+        return f"Product(name={self.name}, price={self.price})"
 
 product = Product("Laptop", 50000)
 
