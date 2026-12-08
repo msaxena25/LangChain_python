@@ -150,50 +150,18 @@ Formula > delay = base_delay * (2 ** attempt)
 
 -----
 
-> *Write a Python function that retries an API call when it fails, using an exponential backoff strategy.*
+**Question**
 
-```py
-import time
-import requests
+> *"How do you containerize, test, and deploy an agentic AI service reliably using Docker, CI/CD, and evaluation checks?"*
 
-def retry_api(url, max_retries=3, base_delay=1):
+### How to containerize, test, and deploy an Agentic AI service?
 
-    for attempt in range(max_retries):
-        try:
-            response = requests.get(url, timeout=10)
-            response.raise_for_status()
-            return response.json()
+"I use Docker to containerize the agentic AI application along with its dependencies.
 
-        except requests.RequestException as e:
-            print(f"Attempt {attempt + 1} failed: {e}")
+For testing, I use Pytest for unit, integration, and API testing. I also use RAGAS for evaluating RAG quality.
 
-            if attempt == max_retries - 1:
-                raise # raise rethrows the current exception. It stops execution and passes the error to the calling function.
+I configure CI/CD pipelines using GitHub Actions or Jenkins to automate testing, image building, and deployment.
 
-            delay = base_delay * (2 ** attempt)
-            time.sleep(delay)
+Finally, I deploy using Kubernetes or cloud platforms and monitor latency, token usage, errors, and agent performance."
 
-# Usage
-result = retry_api("https://api.example.com/data")
-print(result)
-```
-
-Let's understand the approach of the retry function step by step.
-
-1\. **Define the function:** Accept the API URL, maximum retry attempts (`max_retries`), and initial delay (`base_delay`).
-
-2\. **Loop through retries:** Use a `for` loop to make API calls up to the maximum retry limit.
-
-3\. **Make API call:** Use `requests.get()` to call the external API.
-
-4\. **Check response:** Use `raise_for_status()` to detect HTTP errors. If successful, return the JSON response.
-
-5\. **Handle exceptions:** Use `try-except` to catch API failures such as timeouts and connection errors.
-
-6\. **Check retry limit:** If the maximum retry attempts are reached, raise the exception and stop execution.
-
-7\. **Calculate delay:** Use exponential backoff to increase the waiting time after each failure.
-
-8\. **Wait and retry:** Use `time.sleep()` to wait before making the next API call.
-
----------
+**Interview takeaway:** Docker → Testing → Evaluation → CI/CD → Deployment → Monitoring.

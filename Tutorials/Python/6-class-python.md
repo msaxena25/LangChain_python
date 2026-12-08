@@ -201,6 +201,33 @@ async def main():
 asyncio.run(main())
 ```
 
+### asyncio.gather():
+
+it does both tasks -  schedules/runs the coroutine calls concurrently and collects their results.
+
+In below code - gather() schedules them to run concurrently. The event loop manages their execution. await waits until both complete. gather() returns their results as a list.
+
+```py
+results = await asyncio.gather(
+    call_llm("What is RAG?"),
+    call_llm("What is LangChain?")
+)
+```
+
+## Diff between time.sleep() vs asyncio.sleep()
+
+The main difference is that time.sleep() blocks the execution thread, whereas asyncio.sleep() allows other asynchronous tasks to run while waiting.
+
+| Feature          | `time.sleep()`            | `asyncio.sleep()`       |
+| ---------------- | ------------------------- | ----------------------- |
+| Type             | Synchronous               | Asynchronous            |
+| Blocks thread    | Yes                       | No                      |
+| Requires `await` | No                        | Yes                     |
+| Works with       | Normal functions          | Async functions         |
+| Best for         | Simple synchronous delays | Async API calls and I/O |
+
+---------
+
 # What is an Event Loop?
 
 The Event Loop is one of the most important concepts in Python asynchronous programming (asyncio).
@@ -216,6 +243,7 @@ The event loop is like a `task manager` that decides which asynchronous task sho
 5. When the awaited operation completes, the suspended task becomes ready again.
 6. The event loop resumes it.
 7. It continues until all required tasks are completed.
+
 
 ------------
 

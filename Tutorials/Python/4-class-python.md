@@ -720,3 +720,15 @@ for item in evaluation_dataset:
 ```
 
 ------
+
+## * and ** multiplication operators
+
+`*`  – Multiplication -  Used to multiply two numbers.  
+`**` – Exponentiation (Power) - Used to calculate the power of a number.
+
+```py
+5 * 2  # 10
+2 ** 3  # 8
+```
+
+----------

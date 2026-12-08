@@ -369,3 +369,40 @@ print(arr.shape) # (2,3)   => (row, column)
 ```
 
 ---------------
+
+# Deque
+
+A deque is a data structure that allows us to add and remove elements from both ends efficiently.
+
+```py
+from collections import deque
+
+dq = deque()
+
+dq.append(10)     # Add at right
+dq.append(20)
+dq.appendleft(5) # add at starting
+
+print(dq) # ([5, 10, 20])
+
+dq.pop() # remove fom last
+
+print(dq) # ([5, 10])
+
+print('poplift', dq.popleft()) # 5 - remove from starting
+print(dq) # [10])
+
+print(list(dq)) # [10] -- Convert into List
+```
+
+**Important**: Removing an element from the beginning of a list takes O(n), whereas deque.popleft() takes O(1).
+
+
+**List methods -**
+
+`append()` - add at end
+`pop() `- remove from end
+`pop(0)` - remove from beginning
+`insert(0, x)` - add at beginning
+
+------------
