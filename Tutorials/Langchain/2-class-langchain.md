@@ -1,8 +1,8 @@
 # Python f-string vs Langchain PromptTemplate
 
-In LangChain, both f-strings and `PromptTemplate` let you insert dynamic values into text. The main difference is that `PromptTemplate` provides additional features useful for building LLM applications.
+Both f-strings and `PromptTemplate` let you insert dynamic values into text. 
 
-## 1. f-string vs PromptTemplate
+But `PromptTemplate` provides additional features useful for building LLM applications.
 
 ### Using a Python f-string
 
@@ -12,8 +12,7 @@ level = "beginner"
 
 prompt = f"Explain {topic} for a {level} developer."
 
-print(prompt)
-# Output: Explain Angular for a beginner developer.
+print(prompt) # Output: Explain Angular for a beginner developer.
 ```
 
 ### Using LangChain `PromptTemplate`
@@ -24,100 +23,30 @@ from langchain_core.prompts import PromptTemplate
 prompt_template = PromptTemplate.from_template(
     "Explain {topic} for a {level} developer."
 )
-
 result = prompt_template.format(
     topic="Angular",
     level="beginner"
 )
 
-print(result)
-# Output: Explain Angular for a beginner developer.
+print(result) # Output: Explain Angular for a beginner developer.
 ```
 
-Both produce the same text. So, why use `PromptTemplate`?
-
-## 2. Key benefits of PromptTemplate
+## 2. PromptTemplate over f-string
 
 | Benefit                                | f-string               | PromptTemplate               |
 | -------------------------------------- | ---------------------- | ---------------------------- |
 | Insert dynamic values                  | Yes                    | Yes                          |
 | Reusable template                      | Possible, but manual   | Built in                     |
 | Automatically identify input variables | No                     | Yes                          |
-| Validate expected variables            | No built-in validation | Supports template validation |
 | Set default values                     | Manual                 | Supports `partial_variables` |
-| Connect directly to LangChain chains   | No, not by itself      | Yes                          |
-| Compose with models using LCEL (`\\|`) | No, not by itself      | Yes                          |
-
-## 3. Important benefits with examples
-
-A. Reusability
-
-Define the template once and use it for different topics.
-
-```py
-from langchain_core.prompts import PromptTemplate
-
-template = PromptTemplate.from_template(
-    "Explain {topic} in simple language."
-)
-
-print(template.format(topic="Angular"))
-# Output: Explain Angular in simple language.
-
-print(template.format(topic="RAG"))
-# Output: Explain RAG in simple language.
-```
-
-Note: Reusability is not an exclusive benefit of PromptTemplate. Python f-strings can also be reusable if you store the template in a variable or function. You can see that in file Tutorials\Python\3-class-python.md
-
-B. Identify required variables
-
-```py
-template = PromptTemplate.from_template(
-    "Explain {topic} for a {level} developer."
-)
-
-print(template.input_variables)
-# Output: ['level', 'topic']
-```
-
-LangChain identifies which values the template expects.
-
-C. Set default values with partial_variables prop
-
-```py
-template = PromptTemplate(
-    template="Explain {topic} for a {level} developer.",
-    input_variables=["topic"],
-    partial_variables={"level": "beginner"}
-)
-
-print(template.format(topic="Angular"))
-# Output: Explain Angular for a beginner developer.
-```
-
-You no longer need to supply `level` every time.
-
-D. Integrate with an LLM
-
-This is one of the most important advantages.
-
-```py
-chain = template | model
-
-response = chain.invoke({
-    "topic": "Angular",
-    "level": "beginner"
-})
-```
-
-The prompt template and model become a connected pipeline using LangChain Expression Language (LCEL).
+| Connect directly to LangChain chains   | No      | Yes                          |
+| Compose with models using LCEL | No      | Yes                          |
 
 -----
 
-# Diff between `PromptTemplate()` and `PromptTemplate.from_template()`
+## Diff between PromptTemplate() and PromptTemplate.from_template()
 
-The main difference is: `PromptTemplate()` lets you configure the template explicitly, while `PromptTemplate.from_template()` creates a template directly from a string and automatically detects its variables.
+`PromptTemplate()` lets you configure the template explicitly, while `PromptTemplate.from_template()` creates a template directly from a string and automatically detects its variables.
 
 ## 1. Using `PromptTemplate()`
 
@@ -152,19 +81,7 @@ prompt = PromptTemplate.from_template(
 result = prompt.format(topic="Angular")
 
 print(result)
-# Output: Explain Angular for a beginner developer.
 ```
-
-## 3. Key differences
-
-| Feature                           | `PromptTemplate()`     | `from_template()`                |
-| --------------------------------- | ---------------------- | -------------------------------- |
-| Template string                   | Required               | Required                         |
-| Define `input_variables` manually | Typically yes          | No, inferred automatically       |
-| Control configuration explicitly  | Yes                    | Yes, through supported arguments |
-| Best for                          | Explicit configuration | Quick, convenient creation       |
-
-Remember: `from_template()` is a class method that creates and returns a `PromptTemplate` object. Both approaches produce the same type of object and can be used in LangChain chains.
 
 ---
 
@@ -263,48 +180,16 @@ print(response.text)
 
 --------
 
-## Before learning `ChatPromptTemplate`, let's connect it with what you have already learned.
+## ChatPromptTemplate
 
-### 1. What we have learned so far
-
-A. Single text prompt — `PromptTemplate`
-
-You create one text prompt with dynamic variables.
-
-B. List of messages — `SystemMessage`, `HumanMessage`, `AIMessage`
-
-You create a list of messages with different roles.
-
-Here, the messages are static because their content is written directly in the code.
-
-### 2. What if we want dynamic messages in Category B?
-
-Suppose you want to build a reusable chatbot where:
-
-- The system instruction changes depending on the subject.
-- The user's question changes every time.
-- The user's experience level also changes.
-
-You could manually create each message using Python variables, but that becomes less convenient when prompts grow or need to be reused.
-
-This is where `ChatPromptTemplate` comes in.
+Used for creating chatbots, where we use different type of chat messages like human, ai or tools.
 
 It combines the two concepts you have already learned:
 
 - Chat messages: `SystemMessage`, `HumanMessage`, and `AIMessage`.
 - Dynamic variables: placeholders such as `{subject}`, `{topic}`, and `{level}`.
 
------
-
-# ChatPromptTemplate
-
-### Dynamic System message 
-
-SystemMessage(content= "You have good knowledge in {domain}. Lets drive that.");
-
-HumenMessage(content="Explain topic {topic}")
-
-### ChatPromptTemplate example
+### ChatPromptTemplate example - dynamic variables
 
 ```py
 from langchain_core.prompts import ChatPromptTemplate
@@ -314,7 +199,6 @@ chat_template = ChatPromptTemplate.from_messages([
     ("human", "Explain {topic} for a {level} developer.")
 ])
 
-'''
 OR 
 
 chat_template = ChatPromptTemplate([
@@ -328,7 +212,6 @@ chat_template = ChatPromptTemplate([
    SystemMessage(content= "You have good knowledge in {domain}. Lets drive that."),
    HumenMessage(content="Explain topic {topic}")
 ])
-'''
 
 messages = chat_template.invoke({
     "subject": "Python",
@@ -339,19 +222,12 @@ messages = chat_template.invoke({
 print(messages)
 ```
 
-Here, `ChatPromptTemplate` replaces the dynamic variables and generates a list of messages containing a `SystemMessage` and a `HumanMessage`.
-
 To send those messages to Gemini:
 
-```
+```py
 response = model.invoke(messages)
 print(response.text)
 ```
-
-Key difference:
-
-- `PromptTemplate` — creates a dynamic text prompt.
-- `ChatPromptTemplate` — creates a dynamic list of chat messages, including system, human, and AI messages.
 
 ----
 
@@ -362,13 +238,6 @@ Key difference:
 | Best for simple text-based prompts. | Best for chatbots and role-based conversations.                            |
 | Example: `"Explain {topic}"`        | Example: `("human", "Explain {topic}")`                                    |
 
-When to use which?
-
-- `PromptTemplate` — when you need a simple, single text prompt to send to an LLM.
-- `ChatPromptTemplate` — when you need structured messages, different roles, system instructions, or conversational prompts for a chat model like Gemini.
-
-Both support dynamic variables. The main difference is the output structure: text versus chat messages.
-
 ----
 
 # MessagePlaceholder in LangChain
@@ -376,8 +245,6 @@ Both support dynamic variables. The main difference is the output structure: tex
 `MessagesPlaceholder` lets you insert a dynamic list of messages or chat history into a `ChatPromptTemplate`.
 
 Instead of hardcoding every conversation message, you pass the messages at runtime.
-
-### 1. Example
 
 ```py
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
@@ -402,12 +269,6 @@ print(messages)
 
 Here, `MessagesPlaceholder(variable_name="history")` inserts the messages provided through the `history` variable into the template.
 
-### 2. Common use cases
-
-- Chatbot memory: Include previous user and AI messages so the model can use conversation context.
-- Conversation history: Pass a changing list of messages without rebuilding the template.
-- Agent workflows: Insert messages from previous steps or tool interactions.
-
 Important: `MessagesPlaceholder` does not store conversation history itself. Your application must maintain the history and pass it into the template.
 
 **`MessagesPlaceholder` is designed to work with `ChatPromptTemplate`, not `PromptTemplate`.**
@@ -418,24 +279,22 @@ Important: `MessagesPlaceholder` does not store conversation history itself. You
 
 Structured output means asking the LLM to return data in a predefined format, such as a Python dictionary or JSON, instead of free-form text.
 
-
 ## 1. Example without structured output
 
 ```py
 response = model.invoke("Tell me about Python.")
 
-print(response.text)
-# Output: Python is a popular programming language...
+print(response.text) # Output: Python is a popular programming language...
 ```
 
 The response is plain text, so extracting specific fields can be difficult.
 
 ## Four ways to create this structured output 
 
-1. TypedDict — defines the expected structure using Python type hints, without Pydantic validation.
-2. pydantic - Is a data validation an data parsing library, defines the expected structure using Python type hints and ensures that data is correct, type safe, and structured.
-3. JSON Schema — defines the output structure using a JSON schema dictionary.
-4. Raw JSON / dictionary — ask the model for JSON and parse it yourself, though this is less reliable.
+1. `TypedDict` — defines the expected structure using Python type hints, without Pydantic validation.
+2. `pydantic` - defines the expected structure using Python type hints and ensures that data is correct, type safe, and structured.
+3. `JSON Schema` — defines the output structure using a JSON schema dictionary.
+4. `Raw JSON / dictionary` — ask the model for JSON and parse it yourself, though this is less reliable.
 
 
 ## Example with structured output using Gemini - pydantic
@@ -462,7 +321,7 @@ print(response.creator)
 
 Example output (values may vary):
 
-```
+```py
 # name = "Python"
 # year = 1991
 # creator = "Guido van Rossum"
@@ -481,8 +340,6 @@ Example output (values may vary):
 - Building APIs that need predictable response fields.
 - Classifying customer queries into categories.
 - Returning structured data for applications and databases.
-
-Remember: `response.text` is for text responses. With this example, `response` is a Pydantic object, so use `response.name`, `response.year`, or `response.model_dump()` to access the data.
 
 Example using `TypedDict`:
 
@@ -510,13 +367,13 @@ Which should you use?
 - `Pydantic` — when you need validation and type constraints.
 - `TypedDict` — when you need a simple typed structure.
 - `JSON Schema` — when you want to define the schema directly as JSON.
-- Manual JSON parsing — when you want to handle parsing yourself.
+- `Manual JSON parsing `— when you want to handle parsing yourself.
 
 For most applications, Pydantic is a good default when validation matters; `TypedDict` is a lightweight alternative.
 
 -----
 
-# Annotated in TypedDist
+# Annotated in TypedDict
 
 `Annotated` lets you attach extra information or metadata to a Python type without changing the type itself.
 
@@ -530,14 +387,6 @@ class Language(TypedDict):
     name: Annotated[str, "Programming language name"]
     year: Annotated[int, "Year it was created"]
 
-- `str` and `int` define the field types.
-- `"Programming language name"` and `"Year it was created"` are metadata descriptions.
-
-# another example -
-
-class Review(TypedDict):
-    summary: Annotated[str, "A breif summary of the review"]
-    year: Annotated[int, "Year it was created"]
 ```
 
 Important: `Annotated` itself does not validate data. It attaches metadata that tools such as LangChain can use when defining structured output schemas.
@@ -546,18 +395,13 @@ Important: `Annotated` itself does not validate data. It attaches metadata that 
 
 # LangChain: Output Parsers in Python
 
-An Output Parser converts the response generated by an LLM (Large Language Model) into a structured format that your Python application can understand and use.
-
-By default, an LLM may return plain text. But your application might need a Python dictionary, a list of products, a validated object, or a specific data type.
+By default, an LLM may return plain text. An Output Parser converts the response generated by an LLM into a structured format that your Python application can understand and use.
 
 ### Why do we need output parsers?
 
 - Convert LLM text into usable Python data.
-- Extract lists, numbers, or structured fields.
 - Enforce an expected output format.
 - Connect LLM responses to APIs, databases, and application logic.
-
-For example, an e-commerce application can use an LLM to extract product details from a customer's message and then pass those details to a Python function.
 
 A typical chain looks like this:
 
@@ -576,15 +420,10 @@ prompt | model | output_parser
 
 **Below are less used parsers -**
 
-- CommaSeparatedListOutputParser
 - ListOutputParser
 - NumberedListOutputParser
-- EnumOutputParser
 - BooleanOutputParser
 - DatetimeOutputParser
-- XMLOutputParser
-- OutputFixingParser
-- RetryOutputParser
 
 ## StrOutputParser — plain text
 
@@ -610,88 +449,7 @@ print(result)
 ```
 Without StrOutputParser, a chat model normally returns an AIMessage object. With it, you get the message's text content as a string.
 
-## JsonOutputParser
-
-`JsonOutputParser.get_format_instructions()` provides instructions that you can include in your prompt so the LLM knows to return JSON. 
-
-### Example 1: Without a schema
-
-```py
-from langchain_core.output_parsers import JsonOutputParser
-parser = JsonOutputParser()
-format_instructions = parser.get_format_instructions()
-print(format_instructions)
-```
-
-The instructions tell the LLM to return a JSON value without extra explanatory text or Markdown formatting.
-
-### Example 2: Use it in a chain
-
-```py
-from langchain_core.prompts import PromptTemplate
-from langchain_core.output_parsers import JsonOutputParser
-from langchain_openai import ChatOpenAI
-
-parser = JsonOutputParser()
-
-prompt = PromptTemplate(
-    template="""
-Extract the product details from this text.
-
-Text: {text}
-
-{format_instructions}
-""",
-    input_variables=["text"],
-    partial_variables={
-        "format_instructions": parser.get_format_instructions()
-    },
-)
-
-model = ChatOpenAI(model="gpt-4.1-mini")
-
-chain = prompt | model | parser
-
-result = chain.invoke({
-    "text": "Laptop costs 75000 rupees and is in stock."
-})
-
-print(result)
-print(type(result))
-```
-
-Expected output:
-
-```
-{    "name": "Laptop",    "price": 75000,    "in_stock": True}
-```
-
-The exact fields depend on the instructions you give the LLM.
-
-Important: Without a schema, `get_format_instructions()` does not define the `name`, `price`, or `in_stock` fields. It only requests JSON output.
-
-### Example 3: Provide a Pydantic schema
-
-```py
-from pydantic import BaseModel, Field
-from langchain_core.output_parsers import JsonOutputParser
-
-class Product(BaseModel):
-    name: str
-    price: float = Field(gt=0)
-    in_stock: bool
-
-parser = JsonOutputParser(pydantic_object=Product)
-
-print(parser.get_format_instructions())
-```
-
-Now the format instructions include a JSON schema describing the product fields.
-
-Key distinction: `JsonOutputParser(pydantic_object=Product)` uses the Pydantic schema to guide the LLM's output format, but it does not validate the parsed result against all Pydantic constraints. Use `PydanticOutputParser` or `model.with_structured_output(Product)` when you need schema validation.
-
 ---
-
 
 ## StructuredOutputParser — schema-described JSON
 
@@ -708,13 +466,11 @@ response_schemas = [
 ]
 
 parser = StructuredOutputParser.from_response_schemas(response_schemas)
-
 template = PromptTemplate() # give ur template
 
 chain = template | model | parser
 
 result = chain.invoke()
-
 print(result)
 ```
 

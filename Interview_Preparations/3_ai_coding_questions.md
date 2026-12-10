@@ -141,8 +141,17 @@ async def main():
     for response in responses:
         print(response)
 
-
 asyncio.run(main())
+```
+
+`call_llm(query)` - creates a coroutine object.
+
+**Why not used await before call_llm(query) ?**
+
+The reason is that we want to collect coroutine objects first and execute them concurrently using asyncio.gather(), rather than waiting for each call individually.
+
+```
+We avoid await inside the loop because it would make API calls sequential. Instead, we collect coroutine objects and pass them to asyncio.gather() to achieve concurrency.
 ```
 
 `asyncio.gather()` - returns results in the same order as the input tasks, not necessarily the order in which they finish.  
@@ -362,3 +371,63 @@ allow	                Accepts and stores extra fields
 ```
 
 -------------------------------------------------------
+
+## Question -  Multi Model Routing
+
+> *Write a python Code route to different LLM based on Query Complexity.*
+
+There are Three ways to implement Routing Layer. Rule based. ML Library based and LLM based. Below we have implemented a Rule based multi router strategy.
+
+```py
+
+from langchain_ollama import ChatOllama
+from langchain_openai import ChatOpenAI
+
+# Model 1: Local model
+local_llm = ChatOllama(model="llama3.1:8b", temperature=0)
+# Model 2: Cloud model
+cloud_llm = ChatOpenAI(model="gpt-4o", temperature=0)
+
+# Router function
+def route_query(query):
+    complex_keywords = ["analyze", "compare", "architecture", "reasoning", "explain in detail", "evaluate"]
+    query_lower = query.lower()
+
+    if any(keyword in query_lower for keyword in complex_keywords):
+        return cloud_llm
+
+    return local_llm
+
+# Main function
+def ask_question(query):
+    selected_model = route_query(query)
+    response = selected_model.invoke(query)
+    return response.content
+
+# Examples
+print(ask_question("What is Python?"))
+print(
+    ask_question(
+        "Analyze the differences between RAG and fine-tuning "
+        "and explain their architecture in detail."
+    )
+)
+```
+
+**Understanding**
+
+```py
+any(keyword in query_lower for keyword in complex_keywords):
+
+Above line is shorter way to write below code - 
+
+found = False
+
+for keyword in complex_keywords:
+    if keyword in query_lower:
+        found = True
+        break
+
+print(found)
+
+```

@@ -2,7 +2,7 @@
 
 ## 1. What is a Runnable?
 
-Runnables are one of the most important concepts in modern LangChain. 
+`Runnables` are one of the most important concepts in modern LangChain. 
 
 They let you connect prompts, models, parsers, Python functions, retrievers, and other components into a single workflow called a chain.
 
@@ -42,7 +42,7 @@ Examples:
 
 Runs components one after another. You usually create it using the `|` operator.
 
-```
+```py
 from langchain_core.runnables import RunnableSequence
 
 chain = RunnableSequence(
@@ -76,9 +76,9 @@ We can pass arguments into RunnableParallel in two ways:
 1. Keyword arguments
 2. Dictionary arguments
 
-Keyword arguments are more readable and easier to understand.
+`Keyword arguments` are more readable and easier to understand.
 
-Dictionary arguments are more flexible and can be used to build dynamic chains.
+`Dictionary arguments` are more flexible and can be used to build dynamic chains.
 
 ```py
 # Keyword arguments
@@ -145,7 +145,7 @@ prompt4 = PromptTemplate.from_template("Write a summary of the following explana
 
 parser = StrOutputParser()
 
-# explaination generator chain
+# explanation generator chain
 explanation_generator_chain = RunnableSequence(prompt3, model, parser)
 
 # summary generator chain with preserve explanation_chain output as it is
@@ -179,7 +179,7 @@ print(result)
 
 print('Test RunnablePassthrough.assign()...')
 
-# explaination generator chain
+# explanation generator chain
 explanation_generator_chain = RunnableSequence(prompt3, model, parser)
 
 # summary generator chain
@@ -195,8 +195,7 @@ Then we can assign the summary to the output dictionary using RunnablePassthroug
 
 '''
 
-
-chain =  RunnableSequence(
+chain = RunnableSequence(
     explanation_generator_chain,
     lambda text: {"explanation": text}, # coverting the explanation to a dictionary with key "explanation"
     RunnablePassthrough.assign(summary=summary_generator_chain))
@@ -212,9 +211,9 @@ print(result)
 
 ## RunnableLambda
 
-In real applications, many times we need to clean text, calculate values, transform data, validate input, or prepare information for the next prompt.
+In real applications, many times we need to clean text, calculate values, transform data for the next prompt and that can be done by simple Python function. But Python function cannot be bind with runnables.
 
-That's where `RunnableLambda` comes in.
+RunnableLambda is used to covert a python lambda function into runnables.
 
 ###  real-world problems it solves
 
@@ -224,12 +223,8 @@ That's where `RunnableLambda` comes in.
 | Transform data            | Convert a string into a dictionary  |
 | Calculate values          | Count words, calculate scores       |
 | Apply business rules      | Set a category based on a threshold |
-| Prepare model input       | Rename or reshape fields            |
-| Post-process model output | Extract a value or format a result  |
 
-**For example, you could use a Python function to classify a score without asking an LLM:**
-
-Note: Calculations which can be done easily, should not be done with LLMs because LLms are expensive.
+**In below code we are returning classification based on score.**
 
 ```py
 from langchain_core.runnables import RunnableLambda
@@ -244,30 +239,6 @@ def classify_score(score):
 score_chain = RunnableLambda(classify_score)
 
 print(score_chain.invoke(90))
-```
-
-**Clean up a messy text containing emojis, special characters, extra spaces**
-
-```
-text = "   🚀 Hello!!!   LangChain @AI #Python 😊   is   awesome... 💡 \n\t Let's learn!!! $$$  "
-```
-
-```py
-import re # regular expression
-from langchain_core.runnables import RunnableLambda
-
-def clean_text(text):
-    text = re.sub(r"[^\w\s]", "", text)  # Remove emojis and special characters
-    text = re.sub(r"_", "", text)        # Remove underscores
-    text = re.sub(r"\s+", " ", text)     # Replace multiple spaces/newlines with one space
-    return text.strip()                  # Remove leading/trailing spaces
-
-clean_chain = RunnableLambda(clean_text)
-
-result = clean_chain.invoke(text)
-
-print(result)
-# Hello LangChain AI Python is awesome Lets learn
 ```
 
 ----
@@ -289,11 +260,6 @@ It lets you choose which Runnable or chain to execute based on a condition.
 Without `RunnableBranch`, you might write ordinary Python `if/else` logic outside your LangChain chain and call the appropriate chain manually.
 
 `RunnableBranch` lets you put that routing logic inside the LangChain workflow, so the entire process can be invoked as one chain.
-
-**Suppose LLM generated report on any topic. You want to:**
-
-- If report's total words count are > 500 then again call LLM to write summary fo that report.
-- If report's total words count are with in 500 then print report as it is.
 
 **company's email-routing system. You want to:**
 
@@ -389,38 +355,27 @@ print(result)
 
 ---
 
-
 # LCEL (LangChain Expression Language)
 
 LCEL is one of the most important concepts to understand after learning Runnables.
 
-**LCEL is the way LangChain lets you compose multiple components into a chain using a declarative, pipe-based syntax.**
-
-LangChain has different Runnable primitives, such as RunnableSequence, RunnableParallel, RunnableLambda, RunnableBranch, and RunnablePassthrough. Each helps us build a particular kind of workflow.
+**By using LCEL, you can compose multiple components into a chain using a declarative, pipe-based syntax.**
 
 RunnableSequence connects components sequentially. So instead of creating RunnableSequence class, we can use newer syntex now.
 
 ```py
 chain = RunnableSequence(prompt, model, parser)
 
-can we written as with LCEL - 
+# can we written as with LCEL - 
 
 chain = prompt | model | parser
 
-# | - this syntax is called as pipe.
-
 ```
-
-**By LCEL - You can compose Runnable components simpler and more consistent.**
-
 -----
 
 # LangChain Runnable methods
 
 LangChain provides several other methods to handle multiple inputs, streaming output, asynchronous execution, and configuration.
-
-
-The easiest way to learn them is to understand the use case for each method.
 
 ## 1. Main Runnable methods
 

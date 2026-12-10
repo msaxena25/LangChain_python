@@ -1,18 +1,15 @@
 # What is a Tool?
 
-A tool is just a Python function (or API) that is packaged in a way the LLM can understand and call when needed.
+A tool is `just a Python function` that is written in a way, the LLM can understand and call when needed.
 
-An LLM is good at understanding questions and generating text, but it cannot independently execute Python code, query your database, access an API, or search the live web unless it has a mechanism to do so.
-
-Tools provide those capabilities.
+An LLM cannot independently execute Python code, query your database, access an API. Tools provide those capabilities.
 
 **Example:**
 
-User asks: "What is the current USD-to-INR rate?" → The agent can use a currency or API tool.
+User asks: "What is the current USD-to-INR rate?" → The agent can use a currency conversion tool or API.
 
 ## How Tools fits into the Agent ecosystem
 
-An Al agent is an LLM-powered system that can autonomously think, decide, and take actions using external tools or APIs to achieve a goal.
 ```
 ┌────────────────────────────────────────────┐
 │                  Agent                     │
@@ -25,46 +22,40 @@ An Al agent is an LLM-powered system that can autonomously think, decide, and ta
 │   (Thinks, plans)      (Acts, executes)    │
 └────────────────────────────────────────────┘
 ```
+-------------
 
 # Types of tools
 
 There are two useful categories to start with.
 
-## A. Built-in / prebuilt tools
+## A. Built-in tools
 
-Tools or integrations that already exist in a library or ecosystem.
+Tools that already exist in a library or ecosystem.
 
-Examples: web search integrations, Wikipedia search, calculator, database integrations.
+Examples: `web search integrations`, `Wikipedia search`, `calculator`, `database integrations`.
 
 ## B. Custom tools
 
-Functions you create for your application's specific requirements, then expose to the agent as tools.
+Functions `you create` for your application's specific requirements, then expose to the agent as tools.
 
 Examples: `get_employee_leave_balance()`, `search_internal_policies()`, or `get_order_status()`.
 
-**One important distinction:** in LangChain, many tools come from `separate integration packages` rather than the core library itself. Also, a Python function is not automatically an agent tool; it needs to be exposed or registered in a way the agent can call.
-vant documents; you can wrap that retriever in a tool so an agent can decide when to use it.
+--------------
 
-## Widely used tools in the LangChain ecosystem
+## Widely used Built In tools in the LangChain ecosystem
 
 | Tool / integration                             | What it does                                                                                                                                   |
 | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| Web search — Tavily, DuckDuckGo, Google Search | Searches the web for relevant information. Useful for current events, recent facts, and information outside the LLM's knowledge.               |
-| Wikipedia                                      | Searches Wikipedia for general knowledge about people, places, historical events, and other topics.                                            |
-| Python REPL                                    | Executes Python code dynamically. Useful for calculations, data processing, and tasks requiring code execution.                                |
-| Calculator / Wolfram Alpha                     | Performs mathematical calculations or answers computational and scientific questions. Availability depends on the integration used.            |
-| Web page fetching — Requests or browser tools  | Fetches web page content or interacts with websites, depending on the tool. Useful for reading specific pages or automating browser workflows. |
-| SQL database tools                             | Inspect database schemas and execute queries to retrieve structured information. Write operations should be restricted appropriately.          |
-| Vector store / retriever tools                 | Search your embedded documents for relevant chunks. Useful for company-document assistants and RAG-based agents.                               |
-| File system tools                              | Read, search, create, or edit files, depending on the implementation and permissions.                                                          |
-| GitHub tools                                   | Access repository files, issues, and pull requests, depending on the integration's supported operations.                                       |
-| API / HTTP tools                               | Call external APIs to retrieve data or perform actions in other systems. Often used to build custom integrations.                              |
-
-For the current Python integration catalogue, see the [official LangChain integrations reference](https://reference.langchain.com/python/integrations/overview?utm_source=chatgpt.com).
+| Web search —DuckDuckGo, Google Search | Searches the web for relevant information. |
+| Wikipedia                                      | Searches Wikipedia for general knowledge            |
+| Calculator                    | Performs mathematical calculations |
+| SQL database tools                             |  For SQL Operations      |
+| Vector store / retriever tools                 | Search your embedded documents for relevant chunks.|
+| File system tools                              | Read, search, create, or edit files|
 
 -----
 
-#  DuckDuckGo search tool in Python
+#  Use DuckDuckGo search tool in Python
 
 ## 1. Install the required packages
 
@@ -89,21 +80,19 @@ result = search_tool.invoke("Latest developments in LangChain")
 print(result)
 ```
 
-This is the simplest implementation. No LLM API key is required just to invoke this search tool, although internet access and the search service must be available.
+## How this search tool works? 
 
-## Steps 
-
-1. Your Python code passes "Today's news in Delhi" to DuckDuckGoSearchRun.
-2. The DuckDuckGoSearchRun tool accepts the input and passes it to the underlying `DuckDuckGo search integration`.
-3. The underlying ddgs library communicates with its configured search backend to perform the search. It does not need an LLM to do this.
-4. DuckDuckGo searches for relevant web pages and returns available results, which may include titles, snippets, and URLs.
+1. Your Python code passes query "Wha is today's news in Delhi?" to DuckDuckGoSearchRun.
+2. The DuckDuckGoSearchRun tool accepts the input and send to `DuckDuckGo search integration`.
+3. The underlying `ddgs library` communicates with backend to perform the search. It does not need an LLM to do this.
+4. DuckDuckGo searches for relevant web pages and returns available results.
 5. The integration collects the results and returns them to LangChain.
 
 ------
 
 # Google Search tool
 
-LangChain provides a `Google Search tool`, similar to the DuckDuckGo search tool we just implemented. The main difference is that the standard Google Search integration uses Google's Custom Search API and requires credentials.
+LangChain provides a `Google Search tool`, but it uses Google's Custom Search API and requires credentials.
 
 ## 1. Install the package
 
@@ -127,41 +116,36 @@ from langchain_google_community import GoogleSearchRun
 from langchain_google_community import GoogleSearchAPIWrapper
 
 search = GoogleSearchAPIWrapper()
-
 search_tool = GoogleSearchRun(api_wrapper=search)
-
 result = search_tool.invoke("Today's news in Delhi")
 
 print(result)
 ```
 -------
 
-# LangChain: Custom Tools
+# LangChain - Custom Tools
 
-A custom tool is a function that you create to give an AI system a capability specific to your application.
-
-get_order_status() — retrieves an e-commerce order's status.
-
-## create custom tools
+## Create custom tools
 
 There are `three` main approaches commonly taught for creating custom tool.
 
 **Method 1: @tool decorator**
 
-Write a normal Python function and decorate it with @tool. LangChain infers its name, description, and input schema from the function and its type hints.
+Write a `normal Python function and decorate it with @tool`. LangChain infers its `name`, `description`, and `input schema` from the function and its type hints.
 
 **Method 2: StructuredTool.from_function()**
 
-Converts a regular Python function into a `structured` LangChain tool using a factory method. You can explicitly configure the tool's name, description, input schema, and other options.
+Converts a `regular Python function into a structured LangChain tool using a factory method`. You can explicitly configure the tool's name, description, input schema, and other options.
 
 **Method 3: Subclass BaseTool**
 
-Create a Python class that inherits from LangChain's BaseTool and implement its execution logic, typically through _run().
+Create a `Python class that inherits from LangChain's BaseTool` and implement its execution logic, typically through _run().
+
+-------------
 
 ## Create tools with @tool
 
 ```py
-
 from langchain_core.tools import tool
 
 @tool
@@ -174,14 +158,14 @@ def create_fabanaccri_series(n: int) -> list[int]:
         result.append(a)
     return result
 
-'''
-- @tool decorator is used to convert a Python function into a LangChain tool.
-- type hints are used to specify the type of the input and output of the function.
-- function description is used to describe the function.
-'''
-
 result = create_fabanaccri_series.invoke({"n": 7})
 print(result) # [0, 1, 1, 2, 3, 5, 8, 13]
+
+
+- @tool decorator is used to convert a Python function into a LangChain tool.
+- type are used to specify the type of the input and output of the function.
+- function description must required to describe the function.
+
 ```
 
 In LangChain, a tool created using `@tool` has three important properties:
@@ -203,7 +187,7 @@ This tool returns a Fibonacci series up to n
 
 ## What LLM actually recieves from these tools?
 
-The LLM receives the tool's definition (name, description, and input schema), not the Python function's source code. The framework sends the tool definition in the format supported by the selected model/provider.
+The LLM receives the `tool's schema` (name, description, and input arguments), not the Python function's source code.
 
 You can print the tool's schema directly using `multiply.args_schema.model_json_schema()`.
 
@@ -219,7 +203,7 @@ You can print the tool's schema directly using `multiply.args_schema.model_json_
 
  ---------
 
- # Method 2: StructuredTool.from_function() with Pydantic Model
+ ## Method 2: StructuredTool.from_function() with Pydantic Model
 
  A LangChain method used to convert a Python function into a structured tool, where a Pydantic model defines the input parameters, data types, default values, and validation rules.
 
@@ -252,7 +236,8 @@ def income_tax_calculator(salary: float, slab1_rate: float, slab2_rate: float, s
 
     return tax_amount
     
-# Convert the function into a LangChain tool
+# Convert the function into a LangChain tool using StructuredTool
+
 income_tax_calculator_tool: StructuredTool = StructuredTool.from_function(
     func=income_tax_calculator,
     name="income_tax_calculator",
@@ -280,21 +265,11 @@ print(income_tax_calculator_tool.args_schema.model_json_schema())
 
 ```
 
-**Remember:** `args_schema.model_json_schema()` alone is not the complete tool definition. Your overall description is still available through `income_tax_calculator_tool.description` and is included when LangChain formats the tool for the model.
-
 ------------
 
 ### 3. `BaseTool` (Custom Tool by Subclassing)
 
 An advanced way to create a custom LangChain tool by defining a class that inherits from `BaseTool` and implementing its required methods and properties.
-
-**Key points:**
-
-- `name`: Defines the tool's name.
-- `description`: Explains the tool's purpose to the LLM.
-- `args_schema`: Optionally defines and validates structured inputs using a Pydantic model.
-- `_run()`: Implements the tool's synchronous execution logic.
-- `_arun()`: Can implement asynchronous execution logic when needed.
 
 When to use: When you need greater control over a tool's execution, input validation, or synchronous and asynchronous behavior.
 
@@ -351,20 +326,27 @@ result = grade_tool_obj.invoke({'obtained_marks': 300})
 print(result) # {'percentage': 60.0, 'grade': 'A'}
 ```
 
+**Key points:**
+
+- `name`: Defines the tool's name.
+- `description`: Explains the tool's purpose to the LLM.
+- `args_schema`: Optionally defines and validates structured inputs using a Pydantic model.
+- `_run()`: Implements the tool's synchronous execution logic.
+- `_arun()`: Can implement asynchronous execution logic when needed.
+
+--------------------------
+
 # What is a Toolkit in LangChain?
 
-A toolkit is a `collection of related tools` grouped together so an agent can use them to perform a particular type of task.
+A toolkit is a `collection of related tools` grouped together to perform a particular type of task.
 
-## Built-in or integration-provided toolkits
+## Some Built-in Toolkits
 
-1. SQL Database Toolkit	Query databases, inspect tables and understand database schemas.
-2. GitHub Toolkit	Interact with GitHub repositories and work with code or issues.
-3. Playwright Browser Toolkit	Navigate websites, click elements and extract webpage content.
-4. File Management Toolkit	Perform file operations such as listing, reading, writing and copying files.
-5. Gmail Toolkit	Work with email, such as searching messages and managing email-related actions.
-6. Slack Toolkit	Integrate agents with Slack for messaging and workspace tasks.
-7. Jira Toolkit	Work with Jira issues and project-management tasks.
-8. Office 365 Toolkit	Integrate with supported Office 365 services.
+1. `SQL Database Toolkit`	- Query databases, inspect tables and understand database schemas.
+2. `GitHub Toolkit` - Interact with GitHub repositories and work with code or issues.
+3. `File Management Toolkit` - Perform file operations such as listing, reading, writing and copying files.
+4. `Gmail Toolkit` - Work with email, such as searching messages and managing email-related actions.
+5. `Jira Toolkit`	- Work with Jira issues and project-management tasks.
 
 ## Lets Create another tool - Scholarship Calculator tool
 
@@ -391,6 +373,7 @@ result =  scholarship_calculator_tool.invoke({'grade': 'A'})
 print('scholarship ', result)  
 # {'eligible': True, 'scholarship_amount': 30000}
 ```
+-----------
 
 ## Create Toolkit
 
@@ -446,7 +429,7 @@ print(scholorship)
 
 Tool binding is the process of `connecting tools to LLMs (chat model)` so the model knows which tools are available, what each tool does, and what input arguments it accepts.
 
-Tool binding does not itself execute the tool. Tool binding makes tools available to the LLM so it can `request their execution` when appropriate.
+Tool binding does not execute the tool. It makes tools available to the LLM.
 
 ## How do we bind tools?
 
@@ -465,11 +448,11 @@ model_with_tools = model.bind_tools(tools)
 
 Here, `model_with_tools` is the model with both student tools bound to it.
 
+-------------
+
 # Tool Calling in LangChain
 
-Tool calling is the process in which an LLM decides that a tool is needed, generates a structured request containing the tool's name and input arguments, and asks the application to execute it.
-
-Tool calling is when the model requests a particular tool with specific arguments.
+Tool calling is the process when the model requests a particular tool with specific arguments.
 
 ## Implement tool calling
 
@@ -502,14 +485,11 @@ print(response.tool_calls)
     }
 ]
 ```
-
 --------
 
 # Tools Execution 
 
 Tool execution is the process of `running the selected tool` with the `arguments provided by the LLM `and returning the tool's result.
-
-Tool execution performs the actual operation; the LLM can then use the result to formulate its final response.
 
 Use `.invoke()` to execute a tool by passing its required input arguments.
 
@@ -522,12 +502,11 @@ result = grade_tool.invoke({
 
 print(result)
 ```
-
 -----
 
-# InjectedToolArg
+## What is use of InjectedToolArg?
 
-InjectedToolArg in LangChain marks a tool argument that should be supplied or injected by your application, not generated by the LLM.
+`InjectedToolArg` in LangChain marks a tool argument that should be supplied by your application, not by the LLM.
 
 ```py
 from typing import Annotated

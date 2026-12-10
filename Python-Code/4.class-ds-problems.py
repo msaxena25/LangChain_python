@@ -1,6 +1,5 @@
 # Find Higest Frequency and If two numbers have same freq then return smaller one. 
 
-#nums = [1, 3, 2, 3, 4, 1, 3, 2]
 nums = [1, 3, 2, 3, 4, 1, 3, 2, 2]
 
 num_count = {}
@@ -38,7 +37,6 @@ target = 9
 
 Output: [0, 1]
 """
-
 
 def two_nums(nums, target):
     nums_map = {}
@@ -176,7 +174,6 @@ print('ord', ord('b')) # 98
 #--------------------------------------------------------------------
 
 # Top K Frequent Elements
-
 
 '''
 Given an integer array nums and an integer k, return the k most frequently occurring elements.

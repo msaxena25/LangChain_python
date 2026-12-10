@@ -1,6 +1,6 @@
-# LangChain: Chains — Complete Learning Guide
+# Chains
 
-A chain is a sequence of components connected together to perform a task. Each component takes some input, performs an operation, and passes its output to the next component.
+A chain is a` sequence of components connected together to perform a task`. Each component takes some input, performs an operation, and passes its output to the next component.
 
 ## Why are chains important in LangChain?
 
@@ -10,31 +10,21 @@ Chains help you:
 
 1. Connect components: Link prompts, models, output parsers, retrievers, and other operations.
 2. Reuse logic: Define a workflow once and invoke it with different inputs.
-3. Compose workflows: Combine smaller chains into larger applications.
-4. Run tasks in parallel: Execute independent operations concurrently.
-5. Standardize execution: Use common methods such as `.invoke()`, `.batch()`, and `.stream()` where supported.
-6. Build AI applications: Implement summarization, RAG, document processing, classification, and multi-step generation.
-
-The key idea is that LangChain lets you treat many components as composable units with a common interface.
+3. Run tasks in parallel: Execute independent operations concurrently.
+4. Standardize execution: Use common methods such as `.invoke()`, `.batch()`, and `.stream()` where supported.
 
 ## 3. Types of chains in LangChain
 
-One important point: LangChain does not have one fixed, universal list of chain types. You will see two ways of learning them:
+One important point: LangChain does not have one fixed, universal list of chain types. Below are some types - 
 
-- Traditional LangChain: named classes such as `LLMChain`, `SimpleSequentialChain`, `SequentialChain`, and `RetrievalQA`.
-- Modern LangChain: composable Runnables connected using `|`, `RunnableParallel`, `RunnablePassthrough`, and other components.
+1. `Basic chain`: prompt | model | parser
+2. `Sequential chain`: pass one step's output to the next.
+3. `Parallel chain`: run independent prompts or operations concurrently.
+4. `Merge chain`: combine outputs with `RunnablePassthrough.assign()`.
+5. `Conditional chain`: use `RunnableBranch`.
+6. `RAG chain`: connect a retriever with a prompt and model.
+7. `LangGraph`: learn stateful, multi-step workflows when you need loops, checkpoints, or human-in-the-loop control.
 
-## Below are chains which are used 
-
-1. Basic chain: `prompt | model | parser`
-2. Sequential chain: pass one step's output to the next.
-3. Parallel chain: run independent prompts or operations concurrently.
-4. Merge chain: combine outputs with `RunnablePassthrough.assign()`.
-5. Conditional chain: use `RunnableBranch`.
-6. RAG chain: connect a retriever with a prompt and model.
-7. LangGraph: learn stateful, multi-step workflows when you need loops, checkpoints, or human-in-the-loop control.
-
-The main takeaway: A chain is a composable workflow, not necessarily a special class. In modern LangChain, you build workflows by connecting Runnables. Once you understand sequential, parallel, merge, and conditional patterns, you can combine them to create much more complex AI applications.
 
 ## Basic Chain
 
@@ -44,11 +34,9 @@ result = chain.invoke()
 ```
 ## Sequential chain
 
-One step's output becomes the next step's input.
+One step's output becomes the next step's input. This pattern is useful when a later step depends on the output of an earlier step.
 
-Ex - Generate a product description, then translate that description into Hindi.
-
-This pattern is useful when a later step depends on the output of an earlier step.
+**Ex** - Generate a product description, then translate that description into Hindi.
 
 ```py
 from langchain_openai import ChatOpenAI

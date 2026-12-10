@@ -1,6 +1,20 @@
-# What is an AI agent?
+# What is difference between Agent and AI Agent?
 
-An AI agent is an `LLM-powered system` that can decide what action to take, use tools, observe the results, and continue taking actions until it reaches a goal or decides to stop.
+### Agent
+
+The terms `Agent and AI Agent are closely related`, but they are not exactly the same.
+
+An agent is a system that observes its environment, makes decisions, and performs actions to achieve a goal. An agent doesn't necessarily need AI.
+
+**Example** - A thermostat observe room temperature. Compare it with desired temp and Can turn off / on heating or cooling.
+
+These are geenrally called a `rule-based agent`, not an AI agent.
+
+### AI Agent
+
+An AI Agent is an agent that uses AI (like LLM) to reason, make decisions, select tools, and perform actions to achieve a goal.
+
+**Example**: An AI travel-booking agent. AI Agent can understand User query, identify required information, can search flight, compare price and timings, ask user for confirmation and book selected flight.
 
 ---
 
@@ -17,25 +31,11 @@ For example, your student scholarship system has two tools:
 - `grade_calculator`
 - `scholarship_calculator`
 
-The agent decides that it should calculate the grade first and then use that grade to check scholarship eligibility.
-
 ## 2. What is AgentExecutor?
 
-`AgentExecutor` is the execution loop manager that manages, runs entire loop cycle - Thought–Action–Observation.
+`AgentExecutor` is the execution loop manager that manages, runs entire loop cycle - `Thought–Action–Observation`.
 
-It takes the agent's requested action, executes the corresponding tool, returns the tool's result to the agent, and continues until the agent finishes or a stopping limit is reached.
-
-## 3. How do they work together?
-
-- User request: Calculate grade and scholarship for 400/500 marks.
-- Agent: Decides which tool to call next.
-- AgentExecutor: Executes the requested tool and returns its result.
-- Agent: Uses the grade result to request the scholarship tool.
-- AgentExecutor: Executes the requested tool and returns its result (if any).
-
-The cycle repeats as needed. The agent makes decisions; the executor manages their execution.
-
-## 4. Key differences
+## 3. Key differences
 
 | Feature                             | Agent                      | AgentExecutor                          |
 | ----------------------------------- | -------------------------- | -------------------------------------- |
@@ -45,55 +45,24 @@ The cycle repeats as needed. The agent makes decisions; the executor manages the
 | Manages the action-observation loop | Defines the next action    | Runs the loop                          |
 | Stops the process                   | Can request a final answer | Handles stopping conditions and limits |
 
-## 5. What about modern LangChain?
-
-In the traditional API, you might see an `AgentExecutor` wrapping an agent.
-
-In modern LangChain, the commonly recommended high-level API is `create_agent`. It provides an agent runtime that handles the tool-calling loop, so you generally don't need to create a separate `AgentExecutor`.
-
 ------
 
-# Agent and AgentExecutor cycle
+## Agent and AgentExecutor cycle
 
-**Step 1: User submits a query**
-
-The user sends a request to the agent system. For example, “Calculate my grade and check my scholarship eligibility.”
-
-**Step 2: AgentExecutor prepares the input**
-
-The AgentExecutor passes the user query and the available conversation or `intermediate-step context` to the agent. Initially, there may be no previous intermediate steps.
-
-**Step 3: Agent decides what to do**
-
-The agent uses the LLM to `interpret the query` and `decide` whether it needs a tool or can answer directly. If a tool is needed, it returns an action containing the tool name and its input.
-
-**Step 4: AgentExecutor executes the action**
-
-The executor identifies the requested tool, passes it the required input, and executes it. For example, it calls `grade_calculator` with the student's marks.
-
-**Step 5: Tool result becomes the observation**
-
-The tool returns its result. For example, `Grade: A+`. This result is called the `observation`.
-
-**Step 6: Executor records the intermediate step (means its conversation history or context or thought-trace)**
-
-The executor keeps track of the action and its observation. This becomes part of the context available for the next agent decision.
-
-**Step 7: The cycle repeats**
-
-The agent receives the updated context and decides what to do next. It may call another tool, use the previous result, or decide that it has enough information to answer.
-
-**Step 8: The agent returns the final answer**
-
-The loop stops when the agent produces a final answer or a stopping condition is reached, such as an iteration limit or an execution error.
+Step 1: User submits a query.  
+Step 2: AgentExecutor prepares the input based on query and available conversation and send to agent.  
+Step 3: Agent decides what to do. If a tool is needed, it returns an action containing the tool name and its input.  
+Step 4: The executor identifies the requested tool and executes it.  
+Step 5: Tool result becomes the observation.  
+Step 6: Executor records the intermediate step means conversations.  
+Step 7: The cycle repeats. Agent again receives updated context and decide what to do next. It may call another tool, or decide that it has enough information to answer.  
+Step 8: The agent returns the final answer.  
 
 -------
 
 # ReAct Design Pattern
 
-ReAct `(Reasoning and Acting)` is an AI agent design pattern in which an LLM reasons about what to do next, takes an action using a tool, observes the result, and repeats this cycle until it can provide the final answer.
-
-**Cycle:** `Thought → Action → Observation → Repeat → Final Answer`
+ReAct Design pattern works on cycle - `Thought → Action → Observation → Repeat → Final Answer`
 
 **ReAct combines two capabilities:**
 
@@ -102,29 +71,29 @@ ReAct `(Reasoning and Acting)` is an AI agent design pattern in which an LLM rea
 
 ## Thought–Action–Observation loop
 
-1. Thought: The LLM decides what information it needs or what to do next.
-2. Action: The agent requests a tool, and the application executes it.
-3. Observation: The tool's result is returned to the LLM so it can decide the next step.
- 
-## How does the loop end?
-
-The loop repeats until the LLM determines that it has enough information to provide a final answer, or a configured stopping limit is reached.
+1. `Thought`: The LLM decides what information it needs or what to do next.
+2. `Action`: The agent requests a tool, and the application executes it.
+3. `Observation`: The tool's result is returned to the LLM so it can decide the next step.
 
 --------
 
 # Create First AI Agent 
 
+We have 2 methods to create tradtional AI Agents. You can find full code in below file.
+
 **Full Code file path** = Langchain_Code\6-agents\1_ai_agents.py
 
 ## Method - create_react_agent
 
-Creates a `classic text-based ReAct agent` that follows the `Thought → Action → Action → Input → Observation` format to decide which tool to use and when to return the final answer.
+Creates a `classic text-based ReAct agent` that follows the `Thought → Action → Input → Observation` format to decide which tool to use and when to return the final answer.
 
 ## Method - create_tool_calling_agent
 
 Creates an agent that uses the chat model's `native tool-calling capability` to request tools through structured tool calls, rather than generating the classic text-based ReAct format.
 
-## Public Prompt hwchase17/react
+----------
+
+## What is Public Prompt hwchase17/react?
 
 `hwchase17/react` this is a publicly shared, classic ReAct prompt template available through LangChain Hub. It defines the instructions and format for tool usage, including Thought, Action, Action Input, Observation, and Final Answer.
 
@@ -195,9 +164,7 @@ Returns the agent's tool actions and observations as part of the result dictiona
 
 -------------
 
-# hwchase17/react prompt
-
-The hwchase17/react prompt contains `instructions` that tell the LLM how to interact with tools using the `ReAct` pattern. Here is the template retrieved from LangChain Hub.
+# hwchase17/react prompt structure
 
 ```
 Answer the following questions as best you can. You have access to the following tools:
@@ -223,11 +190,25 @@ Thought:{agent_scratchpad}
 
 ---------------
 
-# `create_agent()` -  a modern way
+# create_agent() -  a modern way
 
-`create_agent()` is LangChain 1.x’s `high-level agent API`. You pass a model and tools; it runs the tool-calling loop for you (decide → call tool → observe → repeat until a final answer), so you usually don’t need a separate AgentExecutor.
+`create_agent()` is LangChain 1.x’s `high-level agent API` to create agents. You pass a model and tools, it runs the tool-calling loop for you (decide → call tool → observe → repeat until a final answer), so you usually don’t need a separate AgentExecutor.
 
-LangChain 1.x recommends `create_agent()` over both the older LangChain Classic ReAct approach and the previous `langgraph.prebuilt.create_react_agent()` API.
+Under the hood, `create_agent()` is built on `LangGraph`. This also gives it access to state management, checkpointing, and middleware for more advanced workflows.
+
+## What problem does `create_agent()` solve?
+
+Without create_agent(), you would need to manage several things yourself:
+
+1. Send the user's query to the LLM.
+2. Let the LLM decide whether a tool is required.
+3. Identify which tool to call.
+4. Execute the selected tool.
+5. Send the tool result back to the LLM.
+6. Continue until the LLM produces a final answer.
+
+------------
+
 
 ## Code example of create_agent
 
@@ -252,43 +233,3 @@ print(result["messages"][-1].content)
 for message in result["messages"]:
     print(type(message).__name__, ":", message.content)
 ```
-
-## Old approach vs modern approach
-
-| Old approach                   | Modern approach                                            |
-| ------------------------------ | ---------------------------------------------------------- |
-| `create_react_agent()`         | `create_agent()`                                           |
-| `AgentExecutor` required       | No separate executor                                       |
-| Explicit prompt template       | `system_prompt`                                            |
-| Input uses `input`             | Input uses `messages`                                      |
-| Legacy text-based ReAct format | Native structured tool calling when supported by the model |
-| More manual configuration      | Simpler high-level interface                               |
-
-
-## What problem does `create_agent()` solve?
-
-With the older approach, you had to manage:
-
-- Agent creation.
-- Agent executor.
-- ReAct prompt formatting.
-- Tool execution and iteration limits.
-- Tool observations and final-answer handling.
-
-With `create_agent()`, LangChain provides a ready-made agent execution loop.
-
-**The internal flow is:**
-
-- User input: What is the weather in Delhi?
-- Agent / LLM: Decides whether a tool is needed
-- Tool execution: Calls the weather API
-- Agent / LLM: Reads the API result and prepares an answer
-- Final response: Returns the weather information
-
-If the model requests another tool, the loop continues. If it responds without requesting another tool, the agent finishes.
-
-Under the hood, `create_agent()` is built on LangGraph. This also gives it access to state management, checkpointing, and middleware for more advanced workflows.
-
-`create_agent()` can handle dependent tool execution automatically, provided the model correctly understands the dependency and decides to call the second tool with the first tool's output.
-
-------------
