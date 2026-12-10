@@ -266,3 +266,208 @@ we stored quotation chunks along with metadata such as vendor name, quotation ID
 Another advantage is persistence, which allows us to retain vector data across application restarts.
 
 ----------
+
+## Question
+
+> *Explain the architecture you chose for developing your AI applications. What were the key components of the architecture?*
+
+The important thing is to explain the architecture as a complete workflow, from document ingestion to the final LLM response.
+
+For my Vendor Quotation Intelligence System, I chose a `Retrieval-Augmented Generation (RAG) architecture` because the main requirement was to analyze multiple vendor quotation documents and answer questions based on their actual content.
+
+I divided the architecture into the following key components:
+
+**Document Ingestion and Preprocessing** -  We received PDf files and excel file. For Excel data, I used Pandas to load and preprocess the data, and for PDf files, I used document loaders to extract the text.
+
+**Text Splitting and Chunking** - divided large documents into smaller chunks with some overlap. Used `RecursiveTextSplitter`.
+
+**Embedding Generation** -  used an embedding model to convert the text chunks into embeddings.
+
+**Vector Database** - Used ChromaDB.
+
+**Retrieval and RAG Pipeline** - When a user submits a question, the system converts the query into an embedding and searches the vector database for relevant chunks. The retrieved information is then passed to the LLM as context.
+
+**LLM and Response Generation** - I used LangChain to orchestrate the RAG pipeline and Ollama to run the local LLM. Also used Cloud Model for complex queries.
+
+**Evaluation** - I used RAGAS to evaluate the quality of the RAG pipeline.
+
+## Question
+
+> *What challenges or problems did you face while developing your AI applications, and how did you troubleshoot and resolve them?*
+
+During development, I faced a few challenges.
+
+**First, retrieval quality:** Initially, the system sometimes retrieved chunks that were semantically related to the query but did not contain the exact information required. I `experimented with chunk size, overlap, and MMR retrieval parameters` to improve retrieval relevance.
+
+**Second, hallucinations:** Sometimes the LLM generated information that was not available in the source documents. To address this, I `refined the prompt to instruct the model` to use only the retrieved context and explicitly mention when the information was unavailable.
+
+**Third, document extraction:** Some PDF documents contained scanned content, which could not be extracted properly using normal text extraction. I `explored OCR using RapidOCR` to handle these documents.
+
+**Fourth, data quality:** Vendor information in CSV and Excel files could contain duplicate records, missing values, and inconsistent formats. I `used Pandas for preprocessing, validation`, and standardization before converting records into documents for embedding generation.
+
+**Finally, evaluation:** It was important to measure whether the application was actually providing reliable answers. I `integrated RAGAS and evaluated metrics such as faithfulness, answer relevancy, context precision, and context recall`. Based on the results, I iteratively improved the retrieval configuration and prompts.
+
+These iterations helped me understand that building a good RAG application is not just about connecting an LLM to a vector database. Document quality, retrieval accuracy, prompt design, and evaluation are equally important.
+
+-----------
+
+## Question
+
+> *What techniques you choose for the prompt optimization and why that is important?*
+
+1. **Role Prompting** - Define the LLM's role, e.g., Vendor Analysis Assistant.
+2. **Clear Instructions** - Provide specific instructions to avoid ambiguous responses.
+3. **Context Grounding** - Instruct the LLM to answer only using retrieved context to reduce hallucinations.
+4. **Positive Prompting** - Tell the LLM what it should do.
+5. **Negative Prompting** - Tell the LLM what it should avoid doing.
+6. **Few-shot Prompting** - Provide sample inputs and outputs to demonstrate expected responses.
+7. **Structured Output** - Specify the expected response format, such as JSON or a table.
+8. **Conversation Summarization** - Pass a summary of previous conversations instead of the entire chat history to reduce token usage.
+9. **Iterative Testing** - Test prompts, identify issues, and refine instructions.
+
+### Why is Prompt Optimization Important?
+
+- Reduces hallucinations.
+- Improves answer accuracy and relevance.
+- Provides consistent responses.
+- Reduces unnecessary token consumption.
+- Improves overall user experience.
+
+----------
+
+## Question
+
+> *How you implemented cache mechanism in your AI application and why caching is important for the AI applications?*
+
+In my AI application, I used caching to avoid repeated LLM calls for identical queries.
+
+- **Cache Storage** - Store query-response pairs in a cache using the query as the key.
+- **Cache Lookup** - Before calling the LLM, check whether the query already exists in the cache.
+- **Cache Hit** - If found, return the cached response without calling the LLM.
+- **Cache Miss** - If not found, call the LLM, store its response in the cache, and return it.
+- **TTL (Time To Live)** - Set an expiry time so outdated responses are automatically removed.
+
+This is a basic in-memory caching example.
+
+### Why is caching important?
+
+1. **Reduced Latency** - Returns cached responses faster.
+2. **Cost Optimization** - Reduces repeated LLM API calls.
+3. **Performance** - Improves application response time.
+4. **Reduced Load** - Reduces unnecessary requests to the LLM.
+5. **Scalability** - Helps handle repeated queries efficiently.
+
+--------------------
+
+## Question
+
+> *What are Guardrails in Generative AI, and how do you implement them in your AI applications?*
+
+`Guardrails` - A set of techniques, rules, and validation mechanisms to secure and control AI applications, Input, Processing and Output. There are various defined Validators in Guardrails Ai which we use to validate our application. 
+
+More details read in `Tutorials\GenAI\4-guardrails.md`
+
+---------------
+
+## Question
+
+> *What chunking strategies did you use in your RAG applications? How do you decide the chunk size and chunk overlap?*
+
+> *How do you evaluate whether your chunking strategy, chunk size, and overlap are working effectively in a RAG application?*
+
+I experimented with different chunking strategies, including `fixed-size chunking`, `character-based splitting`, `recursive character text splitting`, and `semantic chunking`.
+
+For my RAG application, I `selected Recursive Character Text Splitting` because it tries to preserve document structure and context by splitting text using separators such as paragraphs and sentences.
+
+I `initially used` a chunk size of 1000 characters and an overlap of 200 characters.
+
+To evaluate whether these values were suitable, I `used RAGAS metrics` such as context precision, context recall, faithfulness, and answer relevancy.
+
+I can `further experiment with different chunk sizes and overlap values` using the same dataset and test queries, compare the evaluation scores, and `select the configuration that provides better retrieval` quality and answer accuracy
+
+----------------------------
+
+## Question 
+
+> *How do you handle agent loop errors in Agentic AI systems?*
+> *How would you debug and resolve infinite agent loops in LangGraph?*
+
+In agentic AI systems, an agent can sometimes `get stuck repeatedly calling the same tool` or retrying an action without making progress.
+
+I handle these situations using the following techniques:
+
+1. **Maximum iteration limit:** Set a maximum number of steps to prevent endless agent execution.
+2. **Loop detection:** Track repeated tool calls or identical actions and stop when the agent is not making progress.
+3. **Error handling:** Use `try-except` blocks to handle tool failures gracefully.
+4. **Controlled retries:** Retry failed operations only a limited number of times, using exponential backoff where appropriate.
+5. **Timeout:** Set execution time limits for long-running operations.
+6. **State validation:** Validate agent state after each execution step.
+7. **Logging and monitoring:** Log tool calls, state transitions, errors, and execution time to identify the root cause.
+
+-------------
+
+In LangGraph, `infinite loops usually happen because of` incorrect conditional routing, missing termination conditions, or improper state updates.
+
+I would follow these steps to debug these errors:
+
+1. **Inspect graph edges:** Check whether conditional edges are routing the agent back to the same node unnecessarily.
+2. **Check termination conditions:** Ensure the graph returns `END` when the task is completed.
+3. **Inspect state updates:** Verify that each node updates the state correctly and that the agent makes progress.
+4. **Check repeated tool calls:** Identify whether the agent is calling the same tool repeatedly with identical arguments.
+5. **Set recursion limit:** Configure a recursion limit as a safety mechanism.
+6. **Add error handling and logging:** Capture node execution, tool responses, and errors to identify where the loop starts.
+
+---------------
+
+## Question
+
+> *What is the difference between a traditional RAG pipeline and an Agentic AI system? When would you choose one over the other?*
+
+The key difference is that traditional `RAG follows a predefined retrieval-and-generation pipeline`, whereas `Agentic AI can dynamically decide` what actions to take, which tools to use, and whether additional information is required.
+
+| Traditional RAG                                       | Agentic AI (LangGraph)                                                 |
+| ----------------------------------------------------- | ---------------------------------------------------------------------- |
+| Follows a predefined workflow.                        | Can dynamically decide the next step.                                  |
+| Retrieves relevant documents and generates an answer. | Can retrieve documents, call tools, analyse results, and repeat steps. |
+| Usually uses a single retrieval-and-generation cycle. | Can execute multiple reasoning and tool-calling cycles.                |
+| Best for straightforward question answering.          | Best for complex, multi-step tasks.                                    |
+| Less orchestration complexity.                        | Requires state management, routing, and loop control.    
+
+**Choose one over other -**
+
+If the `requirement is primarily document-based question answering`, I would prefer traditional RAG because it is simpler, faster, and easier to maintain.
+
+However, if the application requires `multi-step reasoning`, tool calling, calculations, API integrations, or dynamic decision-making, I would prefer an agentic approach using LangGraph.
+
+For example, in a Vendor Quotation Intelligence System, traditional RAG can answer questions about individual quotations. But if the user wants to compare multiple vendors, calculate price differences, evaluate delivery timelines, and generate a recommendation, an agentic workflow would be more suitable.
+
+-------
+
+## Question
+
+> *How do you optimize and control the cost of an AI application?*
+
+1. **Model Selection:** Use smaller, cheaper models for simple tasks and powerful models for complex tasks.
+2. **Prompt Optimization:** Keep prompts concise to reduce token consumption.
+3. **Context Optimization:** Retrieve only relevant chunks instead of sending unnecessary context.
+4. **Caching:** Cache LLM responses and embeddings to avoid repeated processing.
+5. **Conversation Management:** Maintain limited chat history or use summarization.
+6. **Batch Processing:** Process multiple documents or requests in batches where appropriate.
+7. **Rate Limiting:** Restrict excessive or unnecessary API calls.
+8. **Monitoring:** Track token usage, API costs, latency, and model consumption.
+
+--------
+
+## Question
+
+> *How will you fine-tune a model for domain-specific knowledge?*
+
+I would follow these steps:
+
+1. **Define the objective:** Identify what domain-specific behaviour or knowledge the model needs to learn.
+2. **Prepare the dataset:** Collect domain-specific data, such as healthcare, banking, or vendor quotation data.
+3. **Data preprocessing:** Clean the data, remove duplicates, handle missing values, and convert it into the required training format.
+4. **Choose a pre-trained model:** Select a suitable base model, such as Llama or Mistral.
+5. **Fine-tuning:** Train the model using domain-specific examples. For resource efficiency, I can use LoRA or QLoRA instead of updating all model parameters.
+6. **Evaluation:** Test the fine-tuned model using unseen domain-specific questions and evaluate accuracy and response quality.
+7. **Deployment:** Deploy the fine-tuned model and monitor its performance.
