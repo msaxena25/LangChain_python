@@ -214,6 +214,19 @@ results = await asyncio.gather(
 )
 ```
 
+### asyncio.wait_for()
+
+Python provides asyncio.wait_for() `to set a timeout` for an asynchronous operation. If a request does not completed with in set timeout limit, then it cancel the task and raise `TimeoutError`.
+
+```py
+try:
+    await asyncio.wait_for(call_llm(), timeout=30)
+except asyncio.TimeoutError:
+    print("Request cancelled: Timeout exceeded 30 seconds")
+```
+
+
+
 ## Diff between time.sleep() vs asyncio.sleep()
 
 The main difference is that time.sleep() blocks the execution thread, whereas asyncio.sleep() allows other asynchronous tasks to run while waiting.
