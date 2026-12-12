@@ -461,3 +461,23 @@ print(max_subarray(nums))
 # [4, -1, 2, 1]
 ```
 
+----------------------
+
+## Alphabetical order 
+
+Arrange the words in increasing order of number of characters in words. 
+Whenever there are multiple words with same number of characters, then they should be alphabetically sorted.
+All words are small case. There will be no numbers. Words will be separated by space.
+
+
+Input: "laptop mobile and desktop are not exempt"
+output: "and are not exempt laptop mobile desktop"
+
+```py
+
+def arrange_words(text):
+    words =  text.split()
+    # First sorted by length of each word and second sorted by word
+    sorted_words =  sorted(words, key=lambda x: (len(x), x))
+    return ' '.join(sorted_words)
+```

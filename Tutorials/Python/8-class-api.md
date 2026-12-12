@@ -8,15 +8,7 @@ The `requests` package is a `third-party Python library` used to `send HTTP requ
 pip install requests
 ```
 
-Then import it:
-
-```
-import requests
-```
-
 ## Make your first GET request
-
-A GET request is used to retrieve data from a server.
 
 ```py
 import requests
@@ -25,11 +17,7 @@ response = requests.get("https://jsonplaceholder.typicode.com/posts/1")
 
 print(response.status_code)
 print(response.text) # response body as text.
-
-print(response.json()) # parses a JSON response into Python objects, typically a dictionary or list.
-
-# {'userId': 1, 'id': 1, 'title': 'sunt aut', 'body': 'quia et...'}
-
+print(response.json())
 ```
 ## Example of a POST request:
 
@@ -88,58 +76,5 @@ Two important concepts:
 # urllib - Python Inbuilt package for HTTP Calls
 
 Python's standard library includes `urllib.request` for making HTTP requests.
-
-## GET API
-
-```py
-import urllib.request
-import json
-
-url = "https://jsonplaceholder.typicode.com/posts/1"
-
-with urllib.request.urlopen(url) as response:
-    data = json.loads(response.read().decode("utf-8"))
-    print(data)
-```
-
-**This code:**
-- urlopen(url) sends an HTTP GET request.
-- response.read() reads the response bytes.
-- .decode("utf-8") converts bytes into a string.
-- json.loads() converts the JSON string into a Python dictionary.
-
-
-## POST API - 
-
-```py
-import urllib.request
-import json
-
-url = "https://jsonplaceholder.typicode.com/posts"
-
-data = {
-    "title": "Learning Python",
-    "body": "Understanding urllib",
-    "userId": 1
-}
-
-# Convert Python dictionary to JSON bytes
-json_data = json.dumps(data).encode("utf-8")
-
-# Create POST request
-request = urllib.request.Request(
-    url,
-    data=json_data,
-    headers={"Content-Type": "application/json"},
-    method="POST"
-)
-
-# Send request and read response
-with urllib.request.urlopen(request) as response:
-    print("Status:", response.status)
-
-    result = json.loads(response.read().decode("utf-8"))
-    print("Response:", result)
-```
 
 -----------

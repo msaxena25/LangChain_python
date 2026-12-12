@@ -151,6 +151,9 @@ Attempt	            Waiting time
 4th failure	        8 seconds
 
 Formula > delay = base_delay * (2 ** attempt)
+
+- * → Multiplication
+- ** → Power (exponentiation)
 ```
 
 -----

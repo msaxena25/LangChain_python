@@ -122,20 +122,6 @@ TypeError: greet() missing 1 required positional argument: 'name'
 | Did an operation fail?                                      | `ERROR`    |
 | Is the application or a critical service in severe trouble? | `CRITICAL` |
 
--------
-
-## Key differences print vs logging
-
-| Feature                                | `print()`               | `logging`                                       |
-| -------------------------------------- | ----------------------- | ----------------------------------------------- |
-| Display a message                      | Yes                     | Yes, when configured                            |
-| Severity levels                        | No built-in levels      | `DEBUG`, `INFO`, `WARNING`, `ERROR`, `CRITICAL` |
-| Timestamp and severity in each message | Must implement yourself | Configurable                                    |
-| Save messages to a file                | Requires extra code     | Built-in file handlers                          |
-| Filter messages by severity            | Must implement yourself | Built in                                        |
-| Include exception traceback            | Requires extra code     | `logger.exception()`                            |
-| Control output across multiple modules | Requires your own setup | Centralized configuration                       |
-
 -----
 
 ## Configure logging at the application level

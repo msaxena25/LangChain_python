@@ -189,7 +189,8 @@ You can understand this code without much programming knowledge.
 **scikit-learn** - Provides traditional machine-learning algorithms, such as classification and regression.
 
 **PyTorch** - Used to build and train neural networks and deep-learning models.
-LangChain - Helps developers build LLM applications using prompts, models, tools, retrieval, and agents.
+
+**LangChain** - Helps developers build LLM applications using prompts, models, tools, retrieval, and agents.
 
 ## 3. High performance without writing everything in Python
 
@@ -219,7 +220,7 @@ Think of this as the journey from the Python code you write to the instructions 
 
 ### 2. Parsing and compilation
 
-Syntax is checked & validate; CPython generates bytecode
+Syntax is checked & validate; `CPython` generates bytecode
 
 ### 3. Python bytecode
 

@@ -3,6 +3,16 @@
 
 > *Write a Python function that retries an API call when it fails, using an exponential backoff strategy.*
 
+`Exponential Backoff` is a retry strategy in which we gradually `increase the waiting time after each failed API call`.
+
+```
+Formula > delay = base_delay * (2 ** attempt)
+
+- * → Multiplication
+- ** → Power (exponentiation)
+
+```
+
 ```py
 import time
 import requests
@@ -85,7 +95,10 @@ requests = deque() # - deque takes O(1) when removing from starting.
 def rate_limiting(max_requests = 5, time_window = 60):
     current_time = time.time() # get current time
     
-    # remove all older requests from 60 seconds
+    # Check for first request and if that's time is >= time window - remove that
+    # After removing 0th, second element will become first, so again check for 0th element..
+    # Loop terminate incase 0th element time is with in timeframe.
+
     while requests and (current_time - requests[0]) >= time_window:
         #requests.pop(0)
         requests.popleft()
@@ -112,7 +125,6 @@ request rejected
 request rejected
 
 ```
-
 ------------------------------------
 
 ## Question - asyncio
@@ -155,7 +167,7 @@ We avoid await inside the loop because it would make API calls sequential. Inste
 ```
 
 `asyncio.gather()` - returns results in the same order as the input tasks, not necessarily the order in which they finish.  
-`Why use await before gather()`  - wait for completion and retrieve all results.
+`Why use await before gather()`  - wait for completion and retrieve all results.   
 `*` = unpacking the list.  
 
 Note -  **asyncio.gather() does both**: schedules/runs the coroutine calls concurrently and collects their results.
