@@ -474,3 +474,44 @@ I would follow these steps:
 5. **Fine-tuning:** Train the model using domain-specific examples. For resource efficiency, I can use LoRA or QLoRA instead of updating all model parameters.
 6. **Evaluation:** Test the fine-tuned model using unseen domain-specific questions and evaluate accuracy and response quality.
 7. **Deployment:** Deploy the fine-tuned model and monitor its performance.
+
+## Question
+
+> *Why are LLM-based applications more difficult to test compared to traditional applications?*
+
+One of the biggest challenges in testing LLM-based applications is their **non-deterministic behaviour**.
+
+In traditional software, the same input generally produces the same output whether we execute the same operation once or a thousand times.
+
+However, in LLM-based applications, the same input can produce different outputs on each executions. `This makes testing and debugging more challenging`.
+
+For example, if we encounter issues such as:
+
+`Latency issues`: Why is the LLM taking longer to respond?  
+`Sudden cost spikes`: Why has token consumption or API cost increased?  
+`Hallucinations`: Why is the LLM generating incorrect or fabricated information?
+`Incorrect tool selection`: Why did the agent invoke the wrong tool?
+
+It becomes difficult to identify the root cause simply by looking at the final response.
+
+Another challenge is that `LLM-based applications can behave like a black box`. We may see the user's input and the final answer, but without proper instrumentation, we cannot easily understand the intermediate execution steps, model decisions, tool calls, or retrieved context.
+
+That's where **Observability** comes into the picture.
+
+## What is Observability?
+
+Observability is the ability to understand a system's internal state by examining its external outputs, such as logs, metrics, and traces.
+
+It helps us:
+
+Diagnose issues and identify root causes.  
+Understand application performance and latency.  
+Track token consumption and operational costs.  
+Monitor reliability and detect failures.  
+Understand the execution flow of LLMs and agents.  
+
+Essentially, observability helps us answer one important question:
+
+"Why is something happening inside the system, even when we didn't anticipate that problem?"
+
+**LangSmith** is a unified observability & evaluation platform where teams can debug, test, and monitor Al app performance.

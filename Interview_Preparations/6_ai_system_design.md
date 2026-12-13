@@ -401,5 +401,56 @@ Duplicate confirmed bookings - Zero
 
 Configure alerts for payment failures, Increase api error rates, high api time, high cpu usage etc.
 
+-------
 
+## How will you test accuracy of your overall AI application ?
 
+I would test the accuracy of the overall AI application at **three levels**:
+
+1. **LLM response accuracy:** Use a predefined test dataset containing questions and expected answers. Evaluate correctness, relevance, faithfulness and hallucination using RAGAS.
+
+2. **Agent accuracy:** Check whether the agent selects the correct tools, passes valid arguments, follows the expected workflow and completes the assigned task. Use LangSmith for 
+tracing and evaluation.
+
+3. **End-to-end accuracy:** Test complete business scenarios and verify the final outcome. For example, did the application find the correct ticket, respect the user's budget and successfully complete the booking?
+
+I would automate these evaluations as regression tests and run them whenever I change the prompt, model or agent workflow.
+
+**Interview takeaway:** RAGAS for answer quality, LangSmith for agent execution and tracing, and end-to-end test cases for overall business accuracy.
+
+------
+
+## What is forward propagation and backpropagation? OR How training actually works?
+
+**Forward propagation** is the process of `passing input data through neural network layers to generate predictions`.
+
+We then `calculate the loss` by comparing predictions with actual values. That is called **Loss Calculation**.
+
+**Backpropagation** is Learning from mistakes. It looks backwards through its calculations to determine which internal weights contributed to the error.
+
+**Weight update** – `Improving the network`: The network has internal values called weights. An optimizer adjusts these weights based on the gradients calculated during backpropagation.
+
+**Lifecyle**
+
+```
+Forward Propagation (Feed training data into the neural network and generate predictions.)
+
+Loss Calculation (Compare predicted output with actual output)
+
+Backpropagation (Calculate gradients for the network's weights.)
+
+Optimizer / Weight Update (Update weights to reduce the loss.)
+
+Repeat (Continue for multiple training iterations until the model learns)
+```
+
+**Example -**
+
+1. You send a CAT picture into neural networks. Network process it and generate output.
+2. Network predict - This is DOG. Score = 80%, So that is Incorrect prediction.
+3. We know the actual answer is Cat. But the network predicted Dog. So we compare results.
+4. We train again to model based on errors. And now prediction is Cat (65%)
+5. After more traning - CAT (95%)
+6. So this procedd repeat until Model understand correctly.
+
+---------
