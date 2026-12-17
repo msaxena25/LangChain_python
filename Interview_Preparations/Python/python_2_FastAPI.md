@@ -251,17 +251,57 @@ Suppose your database connection pool has a maximum of 10 connections.
 
 ## What is the difference between async def and def endpoints in FastAPI, and when should we use each?
 
-**How FastAPI handles def**
+**How FastAPI handles normal def**
 
-When a request arrives, FastAPI executes a `normal def` endpoint in an external thread pool.
+This is useful for synchronous operations and blocking libraries. FastAPI executes a `normal def` endpoint in an `worker thread pool`.
 
 It doesn't execute directly on the event loop thread.
 
-This is useful for synchronous operations and blocking libraries.
-
 **How FastAPI handles async def**
 
-FastAPI executes an `async def` endpoint on the event loop. When execution reaches await, the coroutine suspends while waiting for the asynchronous operation. The event loop can execute other tasks in the meantime.
+FastAPI executes an `async def` endpoint on the `Uvicorn event loop`. When execution reaches await, the coroutine suspends while waiting for response. And event loop can execute other task in the meantime.
+
+------------
+
+## What is meaning of Uvicorn's event loop?
+
+When you run > `uvicorn main:app`
+
+`Uvicorn` `starts the ASGI server` and `manages the asynchronous execution` environment for incoming requests. Typically, it runs an asyncio event loop in its main thread.
+
+FastAPI uses that environment to execute its async endpoints.
+
+## normal def executes in worker thread pool. So What is worker thread pool & where it exists?
+
+When a synchronous request comes in, FastAPI runs this synchronous endpoint in a worker thread.
+
+These worker threads or thread pool `exists in same Python process`. It is managed through `Python's async runtime infrastructure` (FastAPI uses `Starlette` and `AnyIO` for this).
+
+```
+Your Computer 
+        |
+Python process (Uvicorn running your FastAPI app)
+        |
+Main thread
+(Event loop runs here)
+Handles asynchronous request processing.
+
+Worker threads (Thread Pool)
+Thread 1
+Thread 2
+Thread 3..
+Execute synchronous endpoints.
+```
+
+-----------------
+
+## Suppose we have 100 synchornous requests, Will FastAPI create 100 new worker threads?
+
+- FastAPI uses a limited thread pool for synchronous (def) endpoints.
+- If 100 requests arrive and 10 worker threads are available, up to 10 synchronous endpoint calls can execute concurrently.
+- The remaining requests wait until worker capacity becomes available.
+
+**NOTE** - FastAPI's thread pool is managed through `Starlette/AnyIO`. Its `default thread limiter is typically 40` concurrent thread operations per process. This limit can be configured.
 
 --------------
 
@@ -279,7 +319,7 @@ For example, suppose your **Flask application** receives three API requests.
 - If it performs a blocking operation, its worker remains occupied.
 - Other requests need other available workers to make progress.
 
-Traditional WSGI applications handle requests synchronously, typically using multiple worker processes or threads for concurrency.
+Traditional WSGI applications handle requests synchronously, typically `using multiple worker processes or threads` for concurrency.
 
 [WSGI Flow diagrm](https://images.openai.com/static-rsc-4/ANbbABgbyywneZ-oaMHQUiQz9lYmcD9iO4CuiHSzQxGpjcPQtMzgRstozxH5r3NvrCc4wbMu_NHtyA0eRN5mQn6Pypb90viXTMfYbNqS-SpfuTLNGOKcCs7VAtFv_3v11q_zis3e5mGnc_QH2YN0sVQiT0D-MZmeuXo6cJDHSLM?purpose=inline)
 
@@ -363,8 +403,8 @@ app = FastAPI()
 
 @app.middleware("http") # FastAPI's built-in decorator for registering HTTP middleware
 async def log_requests(request: Request, call_next):
-    start_time = time.time()
-    response = await call_next(request) # Request processing before endpoint
+    start_time = time.time() # Request processing before endpoint
+    response = await call_next(request) 
     process_time = time.time() - start_time # Response processing after endpoint
 
     response.headers["X-Process-Time"] = str(process_time) # Append Total process with Response Header.
@@ -538,16 +578,51 @@ def register(email: str, background_tasks: BackgroundTasks):
 
 This is a Python asyncio feature, not specifically a FastAPI feature. It schedules a coroutine to run independently on the event loop.
 
+## How will you handle if background task fails? Suppose email service failed.
+
+This is actually one of the biggest `limitations` of FastAPI's BackgroundTasks. FastAPI does not automatically retry the failed task.
+
+**How do we handle this?**
+
+There are 2 approaches.
+
+`Approach A: Exception handling and logging`
+
+```py
+def send_email(email: str):
+    try:
+        email_service.send(email)
+    except Exception as e:
+        logger.exception("Email sending failed: %s", e)
+```
+
+`Approach B: Use Celery with Redis (recommended for critical tasks)`
+
+For production applications, we can use `Celery` with Redis as a message broker.
+
+```
+Frontend > Fast API  (save in database) > Redis Message broker (store email task) > Celery Worker (execute email task) > Email service
+```
+```py
+@celery_app.task(
+    bind=True,
+    autoretry_for=(Exception,),
+    retry_kwargs={"max_retries": 3},
+    retry_backoff=True
+)
+def send_email(self, email):
+    email_service.send(email)
+```
 -------------
 
-## Can we use BackgroundTask to send email to 1000 Users for some offers or updates?
+## Can we use BackgroundTask to send email to 1000 Users for offers or updates?
 
 Instead of relying on in-process background tasks, consider a task queue such as:
 - Celery
 - RQ
 - Dramatiq
 
-These can use separate worker processes and a message broker such as Redis.
+These can `use separate worker processes` and a `message broker such as Redis`.
 
 They provide better support for retries, monitoring, and distributed processing.
 
@@ -719,4 +794,219 @@ app.include_router(employees_router)
 
 ---------------
 
-## 
+## What is app.mount() ?
+
+`app.mount()` is used to integrate an independent ASGI application into another application.
+
+**Scenario 1**: Two independent applications running on different ports. so no mount is required here.
+
+**Scenario 2**: We have 2 different applications like admin application and the main application And we want to run admin app from main application itself on a single port. For this we use app.mount().
+
+```py
+# main.py
+from fastapi import FastAPI
+from admin import admin_app # import package of admin app
+
+app = FastAPI()
+
+@app.get("/employees")
+def employees():
+    return ["John", "David"]
+
+app.mount("/admin", admin_app) # bind with mount.
+
+# You can access admin app via --> localhost:8000/admin/ 
+```
+
+### How to package that admin app?
+
+You need to install the admin project as a Python package in the main application's environment, for example `through a Git dependency` or a `locally installed package`.
+
+To create package - we use file `pyproject.toml`. This file defines your project as an installable Python package.
+
+```py
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "admin-app"
+version = "0.1.0"
+dependencies = ["fastapi"]
+```
+
+**Install the Admin package into Main repository**
+
+**Install from a local folder** > `pip install -e ../admin-project`
+
+```
+- -e means editable installation.
+- ../admin-project is the relative path to the Admin repository.
+```
+
+**Install directly from Git**
+
+```bash
+pip install git+https://github.com/your-org/admin-project.git
+```
+
+-------------
+
+## Scenario -
+
+> Suppose your FastAPI application calls three external APIs: Weather API, Payment API, and User API. You want to add the same authentication header, logging, and error handling to all three outgoing API calls.
+
+### How would you design this so that you don't repeat the same code in all three API calls?
+
+- `Authentication header`: You can configure common headers in an `HTTPX client`.
+- `Logging`: `Middleware` is useful for incoming FastAPI requests, but it won't automatically log outgoing calls to Weather, Payment, and User APIs.
+- `Error handling`: You should handle outgoing API errors in a reusable `HTTP client wrapper` or API service layer.
+
+**Authentication header**
+
+```py
+import httpx
+
+def add_auth_header(request: httpx.Request):
+    request.headers["Authorization"] = "Bearer my-secret-token"
+
+client = httpx.AsyncClient(
+    event_hooks={
+        "request": [add_auth_header]
+    }
+)
+```
+
+**HTTP Client Wrapper Class OR HTTP service layer**
+
+```py
+import requests
+import logging
+
+logger = logging.getLogger(__name__)
+
+class APIClient:
+    def get(self, url):
+        try:
+            response = requests.get(url, timeout=10)
+            response.raise_for_status()
+            return response.json()
+
+        except requests.Timeout:
+            logger.error("External API timed out: %s", url)
+            raise
+        except requests.HTTPError as e:
+            logger.error("External API returned an HTTP error: %s", e)
+            raise
+        except requests.RequestException:
+            logger.exception("External API request failed: %s", url)
+            raise
+
+client = APIClient()
+
+weather = client.get(weather_url)
+payment = client.get(payment_url)
+user = client.get(user_url)
+```
+
+Notice that we don't repeat error-handling logic in each API call. Suppose the Payment API returns HTTP 503. response.raise_for_status() raises a requests.HTTPError.
+
+Our wrapper catches it, logs the failure, and re-raises it.
+
+**How to use ?**
+
+```py
+@app.get("/payment")
+def get_payment():
+    try:
+        return client.get(payment_url) # invokes your reusable HTTP client wrapper.
+
+    # Suppose the external Payment API returns 503, Wrapper will raise it. Execution returns to the endpoint's except block.
+    except requests.RequestException:
+        raise HTTPException(
+            status_code=502,
+            detail="Payment service is unavailable"
+        )
+```
+
+--------------
+
+## What are lifespan events?
+
+Lifespan events allow us to execute code at two specific stages of an application's lifecycle:
+
+1. **Startup:** When the FastAPI application starts.
+2. **Shutdown:** When the FastAPI application is about to stop.
+
+For example, suppose you have a RAG application and want to load an embedding model only once when the backend starts, instead of loading it for every API request.
+
+That's where lifespan events are useful.
+
+### How do we implement them?
+
+FastAPI provides a `lifespan parameter` that `accepts an asynchronous context manager`.
+
+```py
+from fastapi import FastAPI
+from contextlib import asynccontextmanager # asynchronous context manager
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Startup logic
+    print("Application starting...")
+    app.state.model = "AI Model Loaded"
+
+    yield
+
+    # Shutdown logic
+    print("Application shutting down...")
+    app.state.model = None
+
+app = FastAPI(lifespan=lifespan) # connect lifespan with Fast API
+
+@app.get("/predict")
+async def predict():
+    return {"model": app.state.model}
+```
+
+### Understand how it works
+
+```
+Startup
+Before `yield`
+Load AI model, initialize DB connection pool.
+
+`yield`
+Application is ready to handle API requests.
+
+Shutdown
+After `yield`
+Close DB connections, release resources.
+```
+
+The important concept is that `yield` separates startup and shutdown logic.
+
+### Why not initialize everything inside the API endpoint?
+
+Every request loads the model again, which is inefficient. Instead, initialize it once during startup and reuse it across requests.
+
+-----------
+
+## What is difference b/w Context Manager and Aync Context Manager?
+
+A `context manager` is a Python mechanism that `automatically manages resource setup and cleanup`.
+
+```py
+with open("data.txt", "r") as file:
+    content = file.read()
+```
+
+`Async Context Manager` does the same thing, `but supports asynchronous setup and cleanup operations`.
+
+It uses: - `async with` instead of with.
+
+```py
+async with httpx.AsyncClient() as client:
+    response = await client.get(url)
+```
+-----------------

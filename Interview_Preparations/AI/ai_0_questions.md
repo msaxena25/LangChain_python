@@ -240,82 +240,6 @@ You can use traditional machine learning or NLP libraries to classify queries.
 
 ## Question
 
-> *Explain your AI project?*
-
-One of the AI applications I worked on was a **Vendor Quotation Intelligence System**, designed to simplify the analysis and comparison of multiple vendor quotations.
-
-**The business problem was** that procurement teams received multiple quotation documents in PDF format and had to manually review them to compare pricing, specifications, delivery timelines, and terms and conditions. This was a time-consuming process.
-
-**We developed** an AI-powered document intelligence application using Python, LangChain, and RAG architecture.
-
-The application allowed users to upload multiple quotation documents. We extracted the text, split it into chunks, generated embeddings, and stored them in a vector database.
-
-We then **implemented a conversational interface** where users could ask questions across the uploaded documents. Using the RAG pipeline, the system retrieved relevant information and passed it as context to the LLM to generate grounded responses.
-
-We also explored agentic capabilities using **custom tools for tasks such as comparing vendor pricing, calculating differences**, and generating structured comparison summaries.
-
-For **evaluation**, we used RAGAS to assess response quality, retrieval relevance, and faithfulness.
-
-## Question
-
-> *Which Vectore Storage have you choosed and why?*
-
-I used Chroma DB for the Vendor Quotation Intelligence System story, particularly because it provides more database-oriented features than FAISS. 
-
-ChromaDB provides additional database capabilities such as `document management, metadata storage, filtering, and persistence`.
-
-we stored quotation chunks along with metadata such as vendor name, quotation ID, and document name. This allowed us to perform semantic similarity searches as well as metadata-based filtering.
-
-Another advantage is persistence, which allows us to retain vector data across application restarts.
-
-----------
-
-## Question
-
-> *Explain the architecture you chose for developing your AI applications. What were the key components of the architecture?*
-
-The important thing is to explain the architecture as a complete workflow, from document ingestion to the final LLM response.
-
-For my Vendor Quotation Intelligence System, I chose a `Retrieval-Augmented Generation (RAG) architecture` because the main requirement was to analyze multiple vendor quotation documents and answer questions based on their actual content.
-
-I divided the architecture into the following key components:
-
-**Document Ingestion and Preprocessing** -  We received PDf files and excel file. For Excel data, I used Pandas to load and preprocess the data, and for PDf files, I used document loaders to extract the text.
-
-**Text Splitting and Chunking** - divided large documents into smaller chunks with some overlap. Used `RecursiveTextSplitter`.
-
-**Embedding Generation** -  used an embedding model to convert the text chunks into embeddings.
-
-**Vector Database** - Used ChromaDB.
-
-**Retrieval and RAG Pipeline** - When a user submits a question, the system converts the query into an embedding and searches the vector database for relevant chunks. The retrieved information is then passed to the LLM as context.
-
-**LLM and Response Generation** - I used LangChain to orchestrate the RAG pipeline and Ollama to run the local LLM. Also used Cloud Model for complex queries.
-
-**Evaluation** - I used RAGAS to evaluate the quality of the RAG pipeline.
-
-## Question
-
-> *What challenges or problems did you face while developing your AI applications, and how did you troubleshoot and resolve them?*
-
-During development, I faced a few challenges.
-
-**First, retrieval quality:** Initially, the system sometimes retrieved chunks that were semantically related to the query but did not contain the exact information required. I `experimented with chunk size, overlap, and MMR retrieval parameters` to improve retrieval relevance.
-
-**Second, hallucinations:** Sometimes the LLM generated information that was not available in the source documents. To address this, I `refined the prompt to instruct the model` to use only the retrieved context and explicitly mention when the information was unavailable.
-
-**Third, document extraction:** Some PDF documents contained scanned content, which could not be extracted properly using normal text extraction. I `explored OCR using RapidOCR` to handle these documents.
-
-**Fourth, data quality:** Vendor information in CSV and Excel files could contain duplicate records, missing values, and inconsistent formats. I `used Pandas for preprocessing, validation`, and standardization before converting records into documents for embedding generation.
-
-**Finally, evaluation:** It was important to measure whether the application was actually providing reliable answers. I `integrated RAGAS and evaluated metrics such as faithfulness, answer relevancy, context precision, and context recall`. Based on the results, I iteratively improved the retrieval configuration and prompts.
-
-These iterations helped me understand that building a good RAG application is not just about connecting an LLM to a vector database. Document quality, retrieval accuracy, prompt design, and evaluation are equally important.
-
------------
-
-## Question
-
 > *What techniques you choose for the prompt optimization and why that is important?*
 
 1. **Role Prompting** - Define the LLM's role, e.g., Vendor Analysis Assistant.
@@ -500,7 +424,7 @@ That's where **Observability** comes into the picture.
 
 ## What is Observability?
 
-Observability is the ability to understand a system's internal state by examining its external outputs, such as logs, metrics, and traces.
+Observability is the `ability to understand a system's internal state` by examining its external outputs, such as logs, metrics, and traces.
 
 It helps us:
 

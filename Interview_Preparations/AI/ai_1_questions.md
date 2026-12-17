@@ -1,0 +1,354 @@
+## How does an LLM identify whether a user message is intentional or accidental. Like User type only V, T, or sdfhfj?
+
+There isn't one fixed mechanism. We can implement this using a combination of techniques.
+
+**Input validation / heuristic checks**
+
+Before sending the message to the LLM, we can apply some basic checks.
+
+- Message length.
+- Whether it contains meaningful words.
+- Whether it is a valid response in the current conversation context.
+- Whether it matches an expected format.
+
+But remember, a one-character message is not necessarily accidental. It could be a valid answer where user choose Options like A or B.
+
+**LLM-based intent classification**
+
+We can introduce a small classification step before the main LLM response.
+
+For example, define three possible categories:
+
+- VALID_QUERY
+- INCOMPLETE_QUERY
+- POSSIBLY_ACCIDENTAL
+
+`prompt` - 
+
+```
+Classify the user's latest message based on conversation context.
+
+Categories:
+1. VALID_QUERY
+2. INCOMPLETE_QUERY
+3. POSSIBLY_ACCIDENTAL
+
+User message: "V"
+
+Return only the category.
+```
+
+The `classifier` might identify V as possibly accidental and ask the user for clarification.
+
+**Context-aware classification**
+
+This is particularly important.
+
+`Consider two scenarios:`
+
+```
+Scenario A:
+
+Assistant: "Which option do you prefer, A or B?"
+User: "A"
+
+This is a valid response.
+
+Scenario B:
+
+Assistant: "Explain Python decorators."
+User: "V or afhwf"
+
+This is likely an incomplete or accidental message.
+```
+So, the LLM should consider the previous conversation, not just the latest message.
+
+---------------
+
+## Scenario - Fraud Detection Check
+
+"Suppose we need to build an AI-powered agent system for an insurance or banking application. The system should `detect potentially fraudulent transactions` and also perform various banking operations, such as checking account balances, processing payments, verifying transactions, and retrieving customer information.
+
+**How would you design this agent-based system? What agents would you create, how would they communicate with each other, and how would you ensure security, accuracy, and reliability?"**
+
+
+### High Level Architecture 
+
+I would use a `Supervisor Agent` with ``multiple specialized agents``, orchestrated using LangGraph.
+
+
+```
+                  User Request
+                       |
+                       v
+              React Frontend
+                       |
+                       v
+                Supervisor Agent
+                       |
+              Understand User Intent
+                       |
+              Route to Appropriate Agent
+                       |
+          +------------+------------+-------------+
+          |            |            |             |
+          v            v            v             v
+    Fraud Detection  Transaction   Account     Insurance
+       Agent           Agent       Agent        Agent
+          |            |            |             |
+          v            v            v             v
+    Fraud Risk      Payments &   Balance &    Policy & Claim
+    Assessment      Transfers    Account       Information
+                                 Details
+          |            |            |             |
+          +------------+------------+-------------+
+                       |
+                       v
+              Banking / Insurance
+                Backend APIs
+                       |
+                       v
+                Return Response
+                       |
+                       v
+                 User Response
+```
+
+### Fraud Detection Branching workflow
+
+```
+              1. User Request
+             "Transfer ₹50,000"
+                     |
+                     v
+              2. Supervisor Agent
+                     |
+             Identifies Transaction Intent
+                     |
+                     v
+             3. Fraud Detection Agent
+                     |
+             Checks Risk Signals and
+               Transaction History
+                     |
+                     v
+               Evaluate Risk
+                     |
+             +-------+-------+
+             |               |
+             v               v
+          HIGH RISK       LOW RISK
+             |               |
+             v               v
+       Block / Flag       Continue to
+       Transaction        Authorization
+       Escalate for           |
+       Review                |
+             |               v
+             |       4. Transaction Agent
+             |               |
+             |       Checks Authorization,
+             |       Limits, Account Balance
+             |       and Customer Confirmation
+             |               |
+             |               v
+             |       5. Banking API
+             |               |
+             |       Executes Authorized
+             |       Transaction
+             |               |
+             |               v
+             |       Returns Transaction Status
+             |               |
+             +-------+-------+
+                     |
+                     v
+              Final User Response
+```
+
+**Fraud detection is primarily the responsibility of the backend fraud detection system, not the LLM agent.**
+
+The important thing is to explain what role the AI agent plays on top of the existing fraud detection system.
+
+**Backend fraud detection engine**
+
+The backend system checks different parameters, for example:
+
+- Transaction amount, Transaction frequency (Multiple transfers within a short period)
+- Location, Device (New or unrecognized device)
+- Historical behavior - Transaction pattern differs from customer's normal behavior
+- Beneficiary - Newly added or suspicious beneficiary
+
+**The backend can use two approaches:**
+
+- `Rule-based engine`: Predefined business rules, such as flagging transactions exceeding a particular threshold.
+- `ML-based model`: A trained model that analyzes transaction features and generates a fraud probability or risk score.
+
+
+### How would you ensure security and reliability?
+
+This is particularly important in banking applications.
+
+I would implement:
+
+1. `Authentication`: Authenticate the customer using the application's identity system.
+2. `Authorization`: Verify whether the customer is permitted to perform the requested operation.
+3. `Human approval`: Require explicit customer confirmation or additional approval for sensitive transactions.
+4. `Guardrails`: Validate agent inputs and outputs; restrict agents to authorized tools.
+5. `Audit logging`: Record agent decisions, tool calls, transaction IDs, and outcomes.
+6. `Idempotency`: Prevent duplicate payments if an API request is retried.
+7. `Error handling`: Handle API failures, timeouts, and retries safely.
+
+------------------
+
+## Scenario : Multi-Agent RAG System for Financial Year Comparison
+
+Suppose we have a React-based application with a RAG architecture. We have loaded financial documents covering the last 8–10 years, organized by financial year. Additionally, some structured business data is available in our database.
+
+Now, a user wants to compare business performance across the last three financial years, including sales, profit, loss, number of orders, and customer queries.
+
+For example, the user asks: 'Compare sales, profit, loss, orders, and customer queries for the last three financial years and provide a summary.'
+
+**How would you design an agent-based system that retrieves information from both the document knowledge base and the database, performs comparisons, generates insights, and finally displays the results in a structured table format in the React application?**
+
+I would build a `Hybrid RAG + Multi-Agent System` using `LangGraph` because we have two different data sources:
+
+- `Unstructured data`: Financial reports, PDFs, annual reports, and business documents.
+- `Structured data`: Sales, profit, loss, orders, and customer queries stored in a relational database.
+
+The system should retrieve information from both sources and combine it before generating the final comparison.
+
+**Document ingestion pipeline**
+
+First, I would implement a document ingestion pipeline to `load financial documents` covering the last 8–10 years. I would use `appropriate document loaders` for PDF extraction and `OCR` libraries such as RapidOCR for scanned documents. After extraction, I would apply a suitable `chunking strategy`, `attach metadata` such as financial year and document type, generate `embeddings`, and store them in a `vector database`.
+
+**Query processing and multi-agent workflow**
+
+Now suppose the user asks:
+
+"Compare sales, profit, loss, number of orders, and customer queries for the last three financial years."
+
+**Step 1: Supervisor Agent – Query understanding**
+
+- It will check Requested metrics like Sales, Profit, Loss and Orders.
+- Time Period. like three years.
+- Data source - Database and document knowledge base.
+
+**Step 2: Database Retrieval Agent**
+
+This agent `invokes backend API tool`s to fetch structured financial data from the database. The API can use SQL queries with financial-year filters to retrieve the required metrics.
+
+**Step 3: RAG Retrieval Agent**
+
+This agent retrieves relevant information from the vector database. The RAG agent retrieves relevant sections from annual reports, financial summaries, and other documents.
+
+**Step 4: Data Validation and Comparison Agent**
+
+Once both agents return their results, we combine the data. This Comparsion agent will check
+
+- Whether all three financial years are available.
+- Whether the required metrics are present.
+
+Then it invokes a deterministic `Python comparison function` to calculate differences and percentage changes.
+
+**Step 5: Summary Generation Agent**
+
+Now we pass the validated comparison results and relevant document context to the LLM. It will generate a business summary and insights.
+
+For the final response, I `would use Pydantic structured output` to enforce a predefined JSON schema containing yearly metrics and a summary. The Python backend would return this JSON to the React application, where we can render the financial comparison in a table format along with the summary.
+
+```py
+from pydantic import BaseModel
+from typing import List
+
+class YearMetrics(BaseModel):
+    financial_year: str
+    sales: float
+    profit: float
+    loss: float
+    orders: int
+    customer_queries: int
+
+class ComparisonResponse(BaseModel):
+    yearly_data: List[YearMetrics]
+    summary: str
+```
+
+**LangGraph state management and monitoring**
+
+```py
+class ComparisonState(TypedDict):
+    user_query: str
+    financial_years: list
+    requested_metrics: list
+    database_results: dict
+    retrieved_documents: list
+    comparison_results: dict
+    final_response: dict
+```
+
+Throughout the workflow, LangGraph would manage `nodes, edges, conditional routing`, and shared state. I would also integrate `LangSmith` for tracing and monitoring, and use a `checkpointer` when conversation persistence or workflow recovery is required.
+
+---------------------------
+
+## Why we use vector database to use the embeddings? Can we use MongoDB or any SQL database?
+
+**Tradition database**
+
+You can absolutely store embeddings in MongoDB or a relational database. 
+
+It is not mandatory to use a dedicated vector database. `However, the database must support efficient vector similarity search`, or you need to implement that search yourself.
+
+A normal relational database is designed primarily for structured data like exact SQL Queries, Filtering. But in a traditional relational database, searching for semantically similar document chunks is `not a built-in capability`.
+
+The `challenge` is that you may need to implement similarity calculations, indexing, and optimization yourself if your database does not support vector search.
+
+**Vector database**
+
+A vector database is designed to store and retrieve high-dimensional vectors efficiently.
+
+Vector database uses a similarity metric, such as `cosine similarity`, to find relevant vectors.
+
+These database support **approximate nearest-neighbor (ANN)** indexes such as `HNSW` or `IVF`.
+
+-----------
+
+## What is the difference between keyword search, semantic search, and hybrid search?
+
+**Keyword search** finds documents based on matching words or terms.
+
+Document: "Company revenue increased by 20% in FY 2024-25."
+
+User query: "Show me revenue growth."
+
+The search engine looks for matching keywords such as "revenue" and "growth".
+
+**Semantic Search**
+
+Semantic search focuses on the meaning and context of the query rather than just matching exact words.
+
+**Hybrid Search**
+
+Hybrid search combines keyword search and semantic search. The results are combined using a `ranking method such as Reciprocal Rank Fusion (RRF)`.
+
+----------
+
+## If we uploaded 1000 documents. So When user ask a query, Does system match user query embedding with each and all vectors?
+
+There are two common approaches.
+
+**Approach A: Exact Search (Brute Force)**
+
+The database calculates the distance between the query vector and every stored vector.
+
+**Approach B: Approximate Nearest Neighbor (ANN)**
+
+For large datasets, vector databases commonly `use indexing techniques such as HNSW or IVF`.
+
+Instead of exhaustively comparing the query against every vector, the index helps navigate toward promising nearby vectors.
+
+For example, `HNSW (Hierarchical Navigable Small World)` uses a hierarchical graph structure to efficiently explore neighboring vectors.
+
+**we don't manually configure HNSW or other indexing algorithms in everyday LangChain projects.** They are often handled automatically by the vector database.
+
+---------------------
