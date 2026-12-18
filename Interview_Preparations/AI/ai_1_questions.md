@@ -655,3 +655,64 @@ Here is the complete **end-to-end RAG architecture sequence**, from document ing
 | Re-ingestion Monitoring | Track document updates, ingestion failures and vector database freshness.      |
 
 --------------
+
+## Question -  Incorporate Human Feedback
+
+Suppose we have **implemented a feedback mechanism** in our RAG-based application where users can like or dislike AI-generated responses. If a user dislikes a response, **how would you capture that feedback, identify the reason behind the poor respons**e, and improve the system so that similar incorrect or irrelevant responses are less likely to occur in the future?"
+
+### feedback-driven continuous improvement mechanism
+
+I would implement a feedback-driven continuous improvement mechanism. I would not directly change the LLM or its knowledge base whenever a user dislikes an answer. First, I would identify the root cause.
+
+**1. Capture user feedback**
+
+Capture Query, Response, Context, Document Id, version, Prompt, User feedback.
+
+**2. Store feedback for analysis**
+
+Store feedback in a `separate feedback database`.
+
+**3. Analyze the feedback** - Important step
+
+In a real-world RAG application, we `should not manually review every piece of feedback`.
+
+I would create a `scheduled evaluation pipeline` that processes the collected feedback.
+
+### LLM-as-a-Judge approach
+
+We can use an **LLM-as-a-Judge approach**. We already have Question, response, context and user feedback. We can pass these to another LLM with an evaluation prompt. This does not required ground truth.
+
+**Evaluation prompt:**
+
+```
+"Evaluate the generated answer against the user's question and retrieved context. Identify whether the answer is factually supported, relevant, complete and grounded in the context. Also identify possible reasons why the user might have disliked the response."
+
+The evaluator can classify the response into categories - Faithfullness, Answer Relevency, Context relevency, Completeness and MisInformation.
+```
+
+This generate an automate Report. 
+```
+Issue identified	    Negative feedback cases
+Irrelevant retrieval	12
+Incomplete answers	    8
+Unsupported answers	    6
+Outdated information	3
+Response formatting	    1
+Total	                30
+```
+
+### Human Evaluation
+
+For critical banking or insurance questions, domain experts `review a sample of responses and validate` whether they are actually correct.
+
+### Build a Golden Evaluation Dataset
+
+Select representative user questions and ask domain experts to provide expected answers or reference documents. Maintain this dataset and run regression evaluations whenever you modify the RAG pipeline.
+
+**Prevent similar issues in the future**
+
+I would `maintain a feedback history` and `evaluation dataset` containing negative examples.
+
+Whenever a new change is introduced, I would `run regression tests against these examples` to check whether previously incorrect responses have improved without breaking correct responses.
+
+-----------------

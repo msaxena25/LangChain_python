@@ -1,14 +1,3 @@
-# RAG
-
-You've now learned the four important building blocks of RAG:
-
-1. Document loaders — load data from PDFs, text files, websites, and other sources.
-2. Text splitters — divide documents into manageable chunks.
-3. Embedding Generation and Vector store — store document embeddings and support similarity search.
-4. Retrievers — find relevant documents for a user's query.
-
-`RAG is a technique` in which an LLM retrieves relevant information from an external knowledge source and uses that information to generate an answer.
-
 ## What is parameterized knowledge?
 
 `Parameterized knowledge` is the information and patterns a model learns during training and represents through its learned `parameters` (weights).
