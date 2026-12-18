@@ -451,3 +451,207 @@ For a production-level application, I would also consider:
 - `Monitoring`: Track successfully processed, failed, and pending documents.
 
 -----------------
+
+## Chunk Size - Larger size vs Small Size
+
+For example, suppose we have a PDF containing 10,000 words.
+
+- Small chunks: 200 words per chunk.
+- Large chunks: 1,000 words per chunk.
+
+### Small chunk sizes
+
+Advantages
+
+1. **Better retrieval precision:** Smaller chunks contain focused information, so the retrieved content is more specific to the user's query.
+2. **Less irrelevant information:** The LLM receives less unnecessary context.
+3. **Efficient token usage:** Smaller retrieved chunks generally consume fewer LLM context tokens.
+
+Disadvantages
+
+1. **Loss of context:** A small chunk might contain only part of a sentence or explanation.
+2. **Broken information:** Related information might be split across multiple chunks.
+3. **More embeddings:** Smaller chunks create more records in the vector database, increasing storage and indexing overhead.
+
+Example:
+
+Suppose a document contains:
+
+```
+Chunk 1:
+The insurance premium depends on the customer's age.
+
+Chunk 2:
+It also depends on the selected coverage and medical history.
+```
+
+If the user asks, "What factors determine insurance premiums?", retrieving only Chunk 1 might give an incomplete answer.
+
+### Large chunk sizes
+
+Advantages
+
+1. **Better context preservation:** Related information stays together.
+2. **More complete answers:** The LLM receives a broader explanation.
+3. **Fewer embeddings:** Compared with small chunks, fewer vectors are generally generated for the same document.
+
+Disadvantages
+
+1. **Lower retrieval precision:** A chunk may contain relevant information mixed with unrelated content.
+2. **Higher token consumption:** More text is passed to the LLM.
+3. **Potentially diluted semantic representation:** A single embedding represents a larger amount of potentially unrelated information.
+
+### What is the ideal chunk size?
+
+There is `no universally ideal chunk size`. It depends on the document type, query patterns, embedding model, and retrieval strategy.
+
+For example:
+
+| Document type              | Possible starting chunk size |
+| -------------------------- | ---------------------------- |
+| FAQ documents              | 200–400 tokens               |
+| General business documents | 500–800 tokens               |
+| Detailed financial reports | 800–1,200 tokens             |
+| Technical documentation    | 500–1,000 tokens             |
+
+### What is Chunk Overlap?
+
+This is a related concept that interviewers frequently ask.
+
+Chunk overlap means `repeating a small portion of the previous chunk in the next chunk` to preserve context across boundaries.
+
+**Advantages:**
+
+- Preserves context between chunks.
+- Reduces the chance of losing important information at boundaries.
+- Helps retrieve related information that spans two chunks.
+
+**Disadvantages:**
+
+- Creates duplicate content.
+- Increases storage and embedding costs.
+- Can return redundant results during retrieval.
+
+-------------------
+
+## Which Loader you use when document contains layouts, tables?
+
+`PyMuPDFLoader` is a good choice, it is better than `Unstructured Loader`, depending on the document structure and extraction requirements. 
+
+**PyMuPDFLoader works well for** -  Text extraction, Headings and paragraphs, Lists, Table extraction, Image extraction, Layout understanding.
+
+```py
+loader = PyMuPDFLoader(
+    "document.pdf",
+    mode="page",
+    extract_tables="markdown",
+    extract_images=True,
+    images_parser=LLMImageBlobParser( # understand images inside a PDF using a Vision LLM, such as GPT-4o.
+        model=ChatOpenAI(model="gpt-4o")
+    )
+)
+
+```
+
+**Challenge** - Cost increase because of additional LLm call for images.
+
+For a large document collection, I would `consider an OCR-based approach first`, and use a vision LLM only when necessary.
+
+You `can use an OCR library like (EasyOCR, PaddleOCR) alongside PyMuPDFLoader`.
+
+**Can use PyPDFLoader** - it supports an `images_parser` configuration that takes `RapidOCRBlobParser` for image extraction and processing. But PyPDFLoader is not a dedicated layout-aware table extraction tool.
+
+-----------
+
+## Question - Propose AI Feature for E commerce application
+
+Suppose we have an **existing e-commerce application** that currently doesn't have any AI-powered features. As an AI Engineer, what AI-driven features or solutions **would you propose to the client to improve customer experience**, and make the platform more intelligent?
+
+I would **first analyze** app and business objectives, customer journey, and available data. Based on that, I would propose AI features across five major areas.
+
+**Recommend products** based on browsing history, purchase history, preferences and similar customer behavior.
+
+**AI-powered shopping assistant** Integrate a conversational chatbot using an LLM. Allow customers to search products using natural language. Ask for any product specification, policy and delivery.
+
+**Semantic product search** Understand the meaning and intent behind customer queries And retrieve relevant products even when the exact keywords don't match.
+
+**Customer support automation** - Build an AI-powered customer support assistant.
+
+**Fraud detection**: Identify suspicious orders and payment patterns using ML models.
+
+------------
+
+## Question - Propose AI Feature for Banking application
+
+**AI Banking Assistant**: Conversational chatbot to answer customer queries about accounts, loans, cards, transactions and banking services.
+
+**RAG-Based Knowledge Assistant**: Retrieve accurate information from banking policies, FAQs, product documents and compliance guidelines.
+
+**Fraud Detection**: Use ML models to identify suspicious transaction patterns and potentially fraudulent activities in real time.
+
+**Customer Sentiment Analysis**: Analyze customer feedback, complaints and support conversations to identify dissatisfaction and recurring issues.
+
+**Credit Risk Assessment**: Use ML models to evaluate customer creditworthiness based on financial and historical data.
+
+**Personalized Financial Recommendations**: Analyze customer spending and financial behavior to suggest suitable savings plans, loans and banking products.
+
+-----------
+
+## All required Components to design RAG application with 10000 documents.
+
+Here is the complete **end-to-end RAG architecture sequence**, from document ingestion to the final response, including the purpose of each component.
+
+## **1. Document ingestion pipeline (offline process)**
+
+| Sequence | Component / Technology | Purpose                                                                                |
+| -------- | ---------------------- | -------------------------------------------------------------------------------------- |
+| 1        | Document Source        | Collect 10,000 PDF insurance policy documents.                                         |
+| 2        | Batch Processing       | Process documents in manageable batches, e.g. 50 PDFs per batch.                       |
+| 3        | Incremental Ingestion  | Identify new, modified and deleted documents.                                          |
+| 4        | SHA-256 Hashing        | Detect duplicate or modified documents by comparing content hashes.                    |
+| 5        | Document Loader        | Extract text, tables, lists and images from PDFs using PyMuPDFLoader or Unstructured.  |
+| 6        | OCR / Vision LLM       | Extract text from images using OCR; use Vision LLM for complex charts and diagrams.    |
+| 7        | Metadata Extraction    | Capture document ID, page number, policy type, version and other relevant information. |
+| 8        | Text Cleaning          | Remove unwanted characters, headers, footers and unnecessary content.                  |
+| 9        | Text Chunking          | Divide documents into smaller meaningful chunks using RecursiveCharacterTextSplitter.  |
+| 10       | Chunk Overlap          | Maintain contextual continuity between consecutive chunks.                             |
+| 11       | Embedding Model        | Convert text chunks into numerical vector representations using OpenAI embeddings.     |
+| 12       | Vector Database        | Store embeddings, chunks and metadata in ChromaDB.                                     |
+
+## **2. Query processing and retrieval pipeline (online process)**
+
+| Sequence | Component / Technology       | Purpose                                                                         |
+| -------- | ---------------------------- | ------------------------------------------------------------------------------- |
+| 13       | React Frontend               | Accept customer queries through the application.                                |
+| 14       | API Gateway / Authentication | Authenticate users and validate access permissions.                             |
+| 15       | Input Guardrails             | Detect malicious, irrelevant or invalid user inputs.                            |
+| 16       | Intent Classifier            | Identify the query intent, such as policy information, claims or eligibility.   |
+| 17       | Query Embedding              | Convert the user's query into a vector using the same embedding model.          |
+| 18       | Retriever                    | Search the vector database for relevant document chunks.                        |
+| 19       | Metadata Filtering           | Restrict retrieval based on policy type, document version and user permissions. |
+| 20       | MMR Search                   | Retrieve relevant but diverse chunks and reduce redundant results.              |
+| 21       | Reranking                    | Reorder retrieved chunks based on their relevance to the user query.            |
+| 22       | Context Preparation          | Combine the most relevant chunks and their metadata into the final context.     |
+
+## **3. Answer generation and response pipeline**
+
+| Sequence | Component / Technology | Purpose                                                                     |
+| -------- | ---------------------- | --------------------------------------------------------------------------- |
+| 23       | Prompt Template        | Combine system instructions, user query and retrieved context.              |
+| 24       | LLM                    | Generate an answer using GPT-4o based on the provided context.              |
+| 25       | Output Guardrails      | Validate the generated answer for relevance, safety and unsupported claims. |
+| 26       | Source Citations       | Include policy document names, sections and page references.                |
+| 27       | Response API           | Return the generated answer and citations to the frontend.                  |
+| 28       | React Frontend         | Display the final response to the customer.                                 |
+
+## **4. Evaluation and monitoring (continuous process)**
+
+| Component               | Purpose                                                                        |
+| ----------------------- | ------------------------------------------------------------------------------ |
+| RAGAS                   | Evaluate context precision, context recall, answer relevancy and faithfulness. |
+| Logging and Tracing     | Track retrieval results, LLM calls, errors and execution flow.                 |
+| Performance Monitoring  | Monitor latency, token consumption, cost and failures.                         |
+| User Feedback           | Collect feedback to improve retrieval and answer quality.                      |
+| Re-ingestion Monitoring | Track document updates, ingestion failures and vector database freshness.      |
+
+--------------

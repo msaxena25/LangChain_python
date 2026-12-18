@@ -80,6 +80,8 @@ The `ClientSecretCredential` object obtains an access token from Microsoft Entra
 
 **Step 3: Create BlobServiceClient**
 
+BLOB stands for `Binary Large Object`.
+
 This creates the connection to your Azure Storage Account.
 
 ```py
@@ -247,3 +249,257 @@ customer_details.pdf
 financial_report.pdf
 ```
 
+## Download multiple PDFs from Azure Blob Storage (how to get multiple blob data)
+
+You can use list_blobs() to get all filenames and then `loop through them` to download multiple files using download_blob().
+
+```py
+blobs = container_client.list_blobs() # get  blob list
+for blob in blobs:
+     # Process only PDF files
+    if blob.name.endswith(".pdf"):
+         # Get blob client
+        blob_client = container_client.get_blob_client(blob.name)
+        # Download file content
+        data = blob_client.download_blob().readall()
+```
+
+## Upload File or Blob
+
+```py
+import os
+
+container_client = blob_service_client.get_container_client(
+    container="storagecommoncontainer"
+)
+
+file_path = "documents/market_report.pdf" # local file path
+
+blob_name = os.path.basename(file_path)
+
+# create blob client
+blob_client = container_client.get_blob_client(
+    blob=blob_name
+)
+
+with open(file_path, "rb") as file: # open file and read data
+    blob_client.upload_blob( # upload
+        file,
+        overwrite=True
+    )
+
+print("File uploaded successfully!")
+```
+
+# Multiple file upload
+
+```py
+folder_path = "documents" # take folder path
+for filename in os.listdir(folder_path): # get all files by os.listdir
+
+    file_path = os.path.join(folder_path, filename)
+
+    if os.path.isfile(file_path):
+        blob_client = container_client.get_blob_client(
+            blob=filename
+        )
+        with open(file_path, "rb") as file:
+            blob_client.upload_blob(
+                file,
+                overwrite=True
+            )
+
+        print(f"Uploaded: {filename}")
+```
+
+# What is Azure Functions?
+
+**Azure Functions is a serverless compute service that allows us to execute code in specific triggers without managing the underlying server infrastructure.**
+
+In simple words, you write a Python function, and Azure executes it automatically when a particular event happens or when a scheduled time arrives.
+
+For example, in your RAG application:
+
+- A new PDF is uploaded to Blob Storage.
+- An Azure Function gets triggered.
+- It downloads the PDF.
+- Extracts its content.
+- Generates embeddings.
+- Updates the vector database.
+
+You don't need to keep a Python script running continuously on a server waiting for new files.
+
+## What are Triggers in Azure Functions?
+
+A trigger defines **when an Azure Function should execute**.
+
+## **A. Timer Trigger**
+
+Executes a function `at a scheduled time`, similar to a cron job.
+
+Examples:
+
+- Every Sunday at midnight.
+- Every day at 2 AM.
+- Every 30 minutes.
+
+Example: You want to refresh your market research documents every Sunday.
+
+```
+        Timer Trigger
+       (Every Sunday)
+              |
+              v
+       Azure Function
+              |
+              v
+      Fetch New Documents
+              |
+              v
+       Process Documents
+              |
+              v
+        Generate Embeddings
+              |
+              v
+        Update ChromaDB
+```
+
+Python example:
+
+```py
+import azure.functions as func
+
+app = func.FunctionApp()
+
+@app.timer_trigger(
+    schedule="0 0 2 * * 0", # six-field NCRONTAB expression
+    arg_name="mytimer",
+    use_monitor=True
+)
+def weekly_document_ingestion(mytimer: func.TimerRequest):
+
+    print("Starting weekly document ingestion")
+
+    # Fetch documents from Azure Blob Storage
+    # Detect new or modified documents
+    # Generate embeddings
+    # Update vector database
+```
+
+The schedule above uses a six-field NCRONTAB expression and represents Sunday at 2 AM UTC.
+
+## **B. Blob Trigger**
+
+Executes a function when a new or updated blob is detected.
+
+Example: A user uploads a new insurance policy PDF to Azure Blob Storage.
+
+```
+     User Uploads PDF
+             |
+             v
+      Azure Blob Storage
+             |
+             v
+         Blob Trigger
+             |
+             v
+       Azure Function
+             |
+             v
+        Download PDF
+             |
+             v
+       PyPDFLoader
+             |
+             v
+          Chunking
+             |
+             v
+         Embeddings
+             |
+             v
+          ChromaDB
+```
+
+Python example:
+
+```py
+@app.blob_trigger(
+    arg_name="myblob",
+    path="market-reports/{name}",
+    connection="AzureWebJobsStorage"
+)
+def process_document(myblob: func.InputStream):
+
+    print(f"Processing file: {myblob.name}")
+
+    data = myblob.read()
+
+    # Process document content
+```
+
+Here:
+
+- `path` identifies the container and blob pattern.
+- `{name}` captures the blob name.
+- `myblob.read()` reads the blob content.
+
+Note: This example uses the Azure Functions Blob Trigger binding, which monitors the configured storage location. The function can use the incoming bytes directly or save them temporarily before passing a local path to `PyPDFLoader`.
+
+## **C. HTTP Trigger**
+
+Executes a function when an HTTP request is received.
+
+Example: Another application calls your Azure Function through an HTTP endpoint.
+
+```
+React Application
+       |
+       v
+ HTTP Request
+       |
+       v
+  Azure Function
+       |
+       v
+  Execute Python Logic
+       |
+       v
+  HTTP Response
+```
+
+Example:
+
+```py
+@app.route(
+    route="hello",
+    methods=["GET"]
+)
+def hello(req: func.HttpRequest):
+
+    return func.HttpResponse(
+        "Hello from Azure Functions!"
+    )
+```
+
+Other triggers you may encounter include Queue Trigger, Service Bus Trigger, and Event Hub Trigger.
+
+# Azure Functions vs Azure App Service
+
+This is a very common interview question.
+
+| Azure Functions                          | Azure App Service                          |
+| ---------------------------------------- | ------------------------------------------ |
+| Runs event-driven or scheduled functions | Hosts complete web applications and APIs   |
+| Suitable for background jobs             | Suitable for FastAPI, Flask, Django        |
+| Trigger-based execution                  | Usually continuously available web hosting |
+| Serverless execution model               | Managed application hosting                |
+| Example: Weekly PDF processing           | Example: Python RAG backend API            |
+
+Think of your application:
+
+- `React` → Azure Static Web Apps.
+- `Python FastAPI` → Azure App Service.
+- `Weekly document processing` → Azure Functions.
