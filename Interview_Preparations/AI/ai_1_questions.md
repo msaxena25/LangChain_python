@@ -352,3 +352,102 @@ For example, `HNSW (Hierarchical Navigable Small World)` uses a hierarchical gra
 **we don't manually configure HNSW or other indexing algorithms in everyday LangChain projects.** They are often handled automatically by the vector database.
 
 ---------------------
+
+## Question - Agent selection
+
+**Suppose our AI system has thousands of tools available. When a user submits a query, how will an AI agent identify and select the most appropriate tool?**
+
+`If we bind all tools at once with LLM - `
+
+```
+tools = [1000 tools]
+llm =  model.bind_tools(tools)
+```
+
+That would increase prompt size, token consumption, latency, and the chances of selecting an incorrect tool. We should not expose thousands of tool definitions directly to the LLM for every request. 
+
+Instead, we can **use a multi-stage tool-selection mechanism**.
+
+### Step 1: Tool Registry
+
+Maintain a `centralized registry` containing `metadata` for every available tool. Every tool should have Tool name and description, Input parameter schema, Required permissions, Domain, API endpoints or implementation reference.
+
+We convert this tool registery all details to Embedding and Store this in Vector database.
+
+### Step 2: Intent Classification
+
+When a user submits a query, an LLM or `intent-classification layer` identifies what the user wants.
+
+This layer use LLM and return intent of User query based on a System Prompt. And It returns intent like Money transfer, Profile details, General query OR Invalid intent, Accidental Input etc..
+
+### Step 3: Tool Discovery / Retrieval
+
+Instead of passing all thousands of tools to the LLM, we `search the tool registry using the identified intent and query`.
+
+**We can use:**
+
+- `Metadata filtering`: Filter tools by category, domain, or permissions. (Permissions means - Tools are allowed based On User type)
+- `Semantic search`: Generate embeddings for tool descriptions and retrieve semantically relevant tools.
+- `Keyword search`: Match exact terms or tool names.
+
+For example, the system might retrieve the top 5 relevant tools from thousands of registered tools.
+
+### Step 4: LLM Tool Selection
+
+Now provide the shortlisted tools and their schemas to the LLM.
+
+The LLM selects the appropriate tool based on the user's request and generates the required structured arguments.
+
+-----------------------
+
+## Question - RAG document ingestion and synchronization
+
+Suppose we have a RAG-based application where documents are uploaded and stored in a vector database. These documents contain frequently changing information, such as market research data, and are updated every week.
+
+**How would you design this system and ensure that the RAG application always retrieves the latest information without reprocessing the entire document collection?**
+
+Let's assume we have market research documents that are updated every week.
+
+I would implement the following approach.
+
+### Step 1: Scheduled ingestion
+
+Create a `scheduled background job` that runs weekly using a scheduler such as:
+
+- `Azure Functions with Timer Trigger`
+- Apache Airflow
+- Celery Beat
+- A scheduled GitHub Actions workflow (for simpler use cases)
+
+The job checks the source location, such as `Azure Blob Storage`, SharePoint, or an external market-data source, for newly uploaded or modified documents.
+
+### Step 2: Change detection
+
+We should not process every document again. Maintain document metadata in a database:
+
+Metadata -  document Id, file_name, version, last_modified, content_hash, status.
+
+Generate a `SHA-256 hash` for each document. (We have details in file Interview_Preparations\6_ai_system_design.md)
+
+- New document → Process it.
+- Existing document with changed hash → Reprocess it.
+- Existing document with unchanged hash → Skip it.
+- Deleted document → Remove its associated chunks from the vector database.
+
+### Step 3: Incremental processing
+
+Process new or updated document and save in vector storage.
+
+### Step 4: Metadata and version management
+
+Update metadata.
+
+### What about reliability?
+
+For a production-level application, I would also consider:
+
+- `Retry mechanism`: Retry failed document processing jobs.
+- `Idempotency`: Running the same ingestion job multiple times should not create duplicate chunks.
+- `Monitoring`: Track successfully processed, failed, and pending documents.
+
+-----------------
