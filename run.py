@@ -1,16 +1,11 @@
-import asyncio
+from pympler import asizeof
 
-async def task_a():
-    print("Task A started")
-    await asyncio.sleep(3)
-    print("Task A completed")
+data = [10, 20, [30, 40]]
 
-async def main():
-    task = asyncio.create_task(task_a())
-    await task
-    print("Main continues doing other work")
+print(asizeof.asizeof(data))
 
-   
-    print("Main completed")
+import sys
 
-asyncio.run(main())
+data = [10, 20, [30, 40]]
+
+print(sys.getsizeof(data))

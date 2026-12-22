@@ -6,7 +6,7 @@
 
 They let you connect prompts, models, parsers, Python functions, retrievers, and other components into a single workflow called a chain.
 
-Technically - A Runnable is a component that follows a common interface so it can be executed, combined with other components, and used in different execution modes.
+Technically - A Runnable is a component that `follows a common interface` so it can be executed, combined with other components.
 
 ## Two Important Categories of Runnables
 

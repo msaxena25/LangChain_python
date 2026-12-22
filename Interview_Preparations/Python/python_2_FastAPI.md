@@ -1010,3 +1010,221 @@ async with httpx.AsyncClient() as client:
     response = await client.get(url)
 ```
 -----------------
+
+## Call two external APIs asynchronously
+
+**Scenario:** Your FastAPI endpoint needs to call two external services:
+
+- API 1: Get employee details.
+- API 2: Get employee salary details.
+
+Instead of calling them sequentially, we can call both concurrently using `asyncio.gather()`.
+
+**Example using HTTPX:**
+
+```py
+import asyncio
+import httpx
+from fastapi import FastAPI
+
+app = FastAPI()
+
+@app.get("/employee-dashboard")
+async def get_dashboard():
+
+    async with httpx.AsyncClient() as client:
+
+        employee_task = client.get(
+            "https://api.example.com/employee"
+        )
+
+        salary_task = client.get(
+            "https://api.example.com/salary"
+        )
+
+        employee, salary = await asyncio.gather(
+            employee_task,
+            salary_task
+        )
+
+    return {
+        "employee": employee.json(),
+        "salary": salary.json()
+    }
+```
+
+**How does it work?**
+
+1. Both API calls are created.
+2. `asyncio.gather()` schedules and waits for both calls concurrently.
+3. While one API is waiting for a response, the event loop can make progress on the other.
+4. Once both complete, their results are returned.
+
+-------------
+
+## Handle API timeout and retry
+
+**Scenario:** An external API is slow or temporarily unavailable. We don't want our FastAPI endpoint to wait indefinitely.
+
+We handle this using:
+
+- **Timeout:** Maximum time to wait for an API response.
+- **Retry:** Attempt the API call again if a temporary failure occurs.
+
+**Example:**
+
+```py
+import asyncio
+import httpx
+
+async def call_external_api():
+
+    async with httpx.AsyncClient(timeout=5.0) as client:
+        for attempt in range(3):
+            try:
+                response = await client.get(
+                    "https://api.example.com/data"
+                )
+
+                response.raise_for_status()
+                return response.json()
+
+            except (
+                httpx.TimeoutException,
+                httpx.HTTPStatusError
+            ) as exc:
+
+                if attempt == 2:
+                    raise exc
+
+                await asyncio.sleep(1)
+```
+
+**How does it work?**
+
+1. Each API call has a 5-second timeout.
+2. If it times out or returns an HTTP error, we retry.
+3. We allow a maximum of 3 attempts.
+4. Between attempts, we wait for 1 second.
+5. If all attempts fail, we raise the exception.
+
+--------------
+
+## File Upload in FastAPI
+
+FastAPI provides UploadFile and File to handle uploaded files.
+- `UploadFile`: Provides access to the uploaded file.
+- `File`: Declares that the endpoint expects a file in the request.
+- Frontend sends a file using `multipart/form-data`.
+
+```py
+from fastapi import FastAPI, UploadFile, File, HTTPException
+import os
+
+app = FastAPI()
+
+UPLOAD_DIR = "uploads"
+
+os.makedirs(UPLOAD_DIR, exist_ok=True)
+
+@app.post("/upload")
+async def upload_file(file: UploadFile = File(...)):
+
+    if file.content_type != "application/pdf":
+        raise HTTPException(
+            status_code=400,
+            detail="Only PDF files are allowed"
+        )
+    # Combines the folder path and filename to create the complete file path.
+    file_path = os.path.join(UPLOAD_DIR, file.filename)
+
+    content = await file.read() # reads the file content.
+
+    with open(file_path, "wb") as f:
+        f.write(content)
+
+    return {
+        "message": "File uploaded successfully",
+        "filename": file.filename
+    }
+```
+
+**Why use os.path.join()?**
+
+It automatically handles the correct path separator based on the operating system.
+- Windows: uploads\resume.pdf
+- Linux/Mac: uploads/resume.pdf
+
+-----------------
+
+## File Download in FastAPI
+
+FastAPI provides FileResponse to return files to the frontend.
+
+```py
+from fastapi.responses import FileResponse
+
+@app.get("/download/{filename}")
+async def download_file(filename: str):
+
+    file_path = os.path.join(UPLOAD_DIR, filename)
+
+    if not os.path.exists(file_path):
+        raise HTTPException(
+            status_code=404,
+            detail="File not found"
+        )
+
+    return FileResponse( # FileResponse streams the file as an HTTP response.
+        path=file_path,
+        filename=filename,
+        media_type="application/pdf"
+    )
+```
+
+-----------
+
+## Suppose a user uploads a PDF document of 500 MB to your FastAPI application.
+
+**How would you handle this upload efficiently without loading the entire file into memory?**
+
+The key concept here is `chunk-based file reading`.
+
+`content = await file.read()` --> For a 500 MB file, we should not use this: Why? Because this loads the entire file content into memory, potentially consuming 500 MB RAM for a single upload.
+
+```py
+file_path = os.path.join(UPLOAD_DIR, file.filename)
+with open(file_path, "wb") as f:
+
+    # Walrus Operator `:=`
+    while chunk := await file.read(1024 * 1024): # 1 MB chunk size
+        f.write(chunk)
+```
+
+**What is Walrus Operator `:=` (Assignment + expression evaluation)?**
+
+It allows us to assign a value to a variable and use that value in the same expression.
+
+It does two things:
+
+1. Reads 1 MB from the uploaded file and assigns it to chunk.
+2. Checks whether chunk contains data. If yes, the loop continues. If empty, the loop stops.
+
+**Without Walrus Operator**
+
+The same logic can be written as:
+
+```py
+while True:
+    chunk = await file.read(1024 * 1024)
+    if not chunk:
+        break
+    f.write(chunk)
+```
+
+```py
+# Here, we calculate the length, assign it to count, and check the condition.
+if (count := len([10, 20, 30])) > 2:
+    print(count)
+```
+------
