@@ -49,7 +49,7 @@ Micro Frontend is an architectural approach where we divide a large frontend app
 
 --------------
 
-## What are the different approaches to implementing Micro Frontends in Angular?
+## What are the different approaches to implementing Micro Frontend in Angular?
 
 
 **1. Webpack Module Federation**
@@ -81,9 +81,9 @@ Important: Native Federation is particularly relevant when working with modern A
 
 --------
 
-## Communication between Micro Frontends
+## Communication between Micro Frontend
 
-There are several ways to communicate between Micro Frontends.
+There are several ways to communicate between Micro Frontend.
 
 | Approach                       | When to use                                     |
 | ------------------------------ | ----------------------------------------------- |
