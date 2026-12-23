@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+        <html>
+        <head>
+            <meta charset="UTF-8">
+            <title>What is OAuth and OAuth 2&period;0&quest;</title>
+            <style>
+/* From extension vscode.github */
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Microsoft Corporation. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+.vscode-dark img[src$=\#gh-light-mode-only],
+.vscode-light img[src$=\#gh-dark-mode-only],
+.vscode-high-contrast:not(.vscode-high-contrast-light) img[src$=\#gh-light-mode-only],
+.vscode-high-contrast-light img[src$=\#gh-dark-mode-only] {
+	display: none;
+}
+
+</style>
+            
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Microsoft/vscode/extensions/markdown-language-features/media/markdown.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Microsoft/vscode/extensions/markdown-language-features/media/highlight.css">
+<style>
+            body {
+                font-family: -apple-system, BlinkMacSystemFont, 'Segoe WPC', 'Segoe UI', system-ui, 'Ubuntu', 'Droid Sans', sans-serif;
+                font-size: 14px;
+                line-height: 1.6;
+            }
+        </style>
+        <style>
+.task-list-item {
+    list-style-type: none;
+}
+
+.task-list-item-checkbox {
+    margin-left: -20px;
+    vertical-align: middle;
+    pointer-events: none;
+}
+</style>
+<style>
+:root {
+  --color-note: #0969da;
+  --color-tip: #1a7f37;
+  --color-warning: #9a6700;
+  --color-severe: #bc4c00;
+  --color-caution: #d1242f;
+  --color-important: #8250df;
+}
+
+</style>
+<style>
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-note: #2f81f7;
+    --color-tip: #3fb950;
+    --color-warning: #d29922;
+    --color-severe: #db6d28;
+    --color-caution: #f85149;
+    --color-important: #a371f7;
+  }
+}
+
+</style>
+<style>
+.markdown-alert {
+  padding: 0.5rem 1rem;
+  margin-bottom: 16px;
+  color: inherit;
+  border-left: .25em solid #888;
+}
+
+.markdown-alert>:first-child {
+  margin-top: 0
+}
+
+.markdown-alert>:last-child {
+  margin-bottom: 0
+}
+
+.markdown-alert .markdown-alert-title {
+  display: flex;
+  font-weight: 500;
+  align-items: center;
+  line-height: 1
+}
+
+.markdown-alert .markdown-alert-title .octicon {
+  margin-right: 0.5rem;
+  display: inline-block;
+  overflow: visible !important;
+  vertical-align: text-bottom;
+  fill: currentColor;
+}
+
+.markdown-alert.markdown-alert-note {
+  border-left-color: var(--color-note);
+}
+
+.markdown-alert.markdown-alert-note .markdown-alert-title {
+  color: var(--color-note);
+}
+
+.markdown-alert.markdown-alert-important {
+  border-left-color: var(--color-important);
+}
+
+.markdown-alert.markdown-alert-important .markdown-alert-title {
+  color: var(--color-important);
+}
+
+.markdown-alert.markdown-alert-warning {
+  border-left-color: var(--color-warning);
+}
+
+.markdown-alert.markdown-alert-warning .markdown-alert-title {
+  color: var(--color-warning);
+}
+
+.markdown-alert.markdown-alert-tip {
+  border-left-color: var(--color-tip);
+}
+
+.markdown-alert.markdown-alert-tip .markdown-alert-title {
+  color: var(--color-tip);
+}
+
+.markdown-alert.markdown-alert-caution {
+  border-left-color: var(--color-caution);
+}
+
+.markdown-alert.markdown-alert-caution .markdown-alert-title {
+  color: var(--color-caution);
+}
+
+</style>
+        
+        </head>
+        <body class="vscode-body vscode-light">
+            <span id="markdown-mermaid" aria-hidden="true" data-config="{&quot;darkModeTheme&quot;:&quot;vscode&quot;,&quot;lightModeTheme&quot;:&quot;vscode&quot;,&quot;maxTextSize&quot;:50000,&quot;clickDrag&quot;:&quot;alt&quot;,&quot;showControls&quot;:&quot;onHoverOrFocus&quot;,&quot;resizable&quot;:true,&quot;maxHeight&quot;:&quot;&quot;}"></span>
+				<h1 id="what-is-oauth-and-oauth-20">What is OAuth and OAuth 2.0?</h1>
+<p><strong>OAuth (Open Authorization)</strong> is an <code>authorization framework</code> that allows one application to <code>access a user's resources from another application</code> securely, without asking the user to share their password.</p>
+<p><strong>Workflow</strong> -</p>
+<p>Suppose your e-commerce application wants to access a user's Google Drive files.</p>
+<ol>
+<li>User clicks &quot;Connect Google Drive&quot;.</li>
+<li>Google asks the user for permission.</li>
+<li>User grants permission.</li>
+<li>Google provides an Access Token.</li>
+<li>Your application uses that token to access the permitted Google Drive resources.</li>
+</ol>
+<ul>
+<li>
+<p><code>OAuth 1.0</code>: Original authorization protocol.</p>
+</li>
+<li>
+<p><code>OAuth 2.0</code>: Main concept is same as OAuth 1.0 But It is a <strong>Redesigned authorization framework</strong> with a simpler, easy Client Integration and more flexible approach.</p>
+</li>
+</ul>
+<hr>
+<h1 id="what-is-openid-connect-oidc">What is OpenID Connect (OIDC)?</h1>
+<p>OAuth 2.0 is an authorization framework, not an authentication protocol by itself.</p>
+<p>OpenID Connect (OIDC) is an authentication protocol (identity layer) built on top of OAuth 2.0. It verify User Identity.</p>
+<p>It introduces an important token called an <code>ID Token</code>. This token tells your application who authenticated. Your backend verifies the token's signature and claims before trusting this information.</p>
+<p><strong>For Google Login implementation, use OAuth 2.0 Authorization Code Flow with OpenID Connect.</strong></p>
+<hr>
+<h1 id="google-login-in-your-application">Google Login in your application</h1>
+<h2 id="google-setup">Google Setup</h2>
+<p>Step 1: Create a Google Cloud project on Google Cloud Console.</p>
+<p>Step 2: Create OAuth Client ID.</p>
+<ul>
+<li>Inside Google Auth Platform, Create a Client.</li>
+<li>Configure the Authorized redirect URI. This is the backend endpoint where Google will send the authorization response. (Important Step)</li>
+</ul>
+<pre><code>http://localhost:8000/auth/google/callback
+</code></pre>
+<p>Step 3: Google will generate two credentials:</p>
+<p><strong>Client ID</strong> - Identifies your application to Google.</p>
+<p><strong>Client Secret</strong>(Keep private) - Used by the backend during the token exchange. Never expose this.</p>
+<h2 id="login">Login</h2>
+<p>Create a Google Login button yourself &amp; bind click event -</p>
+<pre><code class="language-js"><span class="hljs-title function_">loginWithGoogle</span>(<span class="hljs-params"></span>) {
+  <span class="hljs-variable language_">window</span>.<span class="hljs-property">location</span>.<span class="hljs-property">href</span> =
+    <span class="hljs-string">&#x27;http://localhost:8000/auth/google/login&#x27;</span>;
+}
+</code></pre>
+<h2 id="flow--">Flow -</h2>
+<ol>
+<li>User clicks the Google button.</li>
+<li>Application (Angular / React) redirects the browser to your backend.</li>
+<li>Backend constructs Google's authorization URL using your Client ID, redirect URI, scopes and security parameters.</li>
+<li>Backend redirects the browser to Google Login page.</li>
+<li>Google displays its login/consent screen.</li>
+<li>User selects their Google account and authorizes the application.</li>
+<li>Google redirects the browser back to your backend callback URL with an authorization code.</li>
+<li>Backend exchanges that code for tokens and validates the user's identity.</li>
+<li>Backend creates your application's session.</li>
+</ol>
+<hr>
+<h1 id="implement-multiple-social-logins-in-application">Implement Multiple Social Logins in Application</h1>
+<p>You want Login with  <code>Google, Facebook, Github, LinkedIn</code> in your application.</p>
+<h2 id="approach-1---register-the-application-with-each-provider">Approach 1 - Register the application with each provider</h2>
+<p>Create OAuth/OIDC application credentials in Google, Facebook, LinkedIn developer portals. Each Provider will give you Client Id, Client Secret and Redirect URI Configuration.</p>
+<p>User clicks on Selected Provider Login button. Request will go to backend. Below are URL examples</p>
+<pre><code>/auth/login/google
+/auth/login/facebook
+/auth/login/linkedin
+</code></pre>
+<p>Backend redirects to the selected provider. The user authenticates directly with Google, Facebook, etc.</p>
+<p>Provider redirects back with an authorization code.</p>
+<p>Backend validates the user's identity And Create an application session.</p>
+<h2 id="approach-2---centralized-identity-provider-idp">Approach 2 - Centralized Identity Provider (IdP)</h2>
+<p>Your Web application and backend integrate with <code>one central identity platform</code>. That platform manages connections to the different social login providers.</p>
+<p>This is called <strong>Identity Federation</strong>.</p>
+<h3 id="popular-centralized-identity-platforms">Popular centralized identity platforms</h3>
+<p><strong>Auth0</strong> - Cloud-based identity platform. Supports Google, Facebook, LinkedIn, Yahoo and many other providers.</p>
+<p><strong>Amazon Cognito</strong> - AWS-managed authentication service with social login integration.</p>
+<p><strong>Keycloak</strong> - Open-source solution that you can self-host. Supports social login and identity brokering.</p>
+<p><strong>Okta</strong> - Enterprise identity platform with social identity provider integration</p>
+<h3 id="do-you-still-need-to-register-with-google-and-facebook">Do you still need to register with Google and Facebook?</h3>
+<p>Yes. This is an important distinction.</p>
+<p>Even if you use Auth0 or Cognito, you <code>generally need to register your application with each social provider</code> and obtain its Client ID and Client Secret.</p>
+<p>However, you configure those credentials inside the centralized identity platform rather than implementing each provider's authentication flow yourself.</p>
+<h3 id="complete-workflow">Complete workflow</h3>
+<p>Let's assume you are using <strong>Auth0 as your centralized identity platform</strong>.</p>
+<p>You do NOT need to implement separate Google and Facebook authentication APIs in your application. Auth0 handles the provider-specific authentication flow.</p>
+<ol>
+<li>
+<p><strong>Register your application with Auth0.</strong> You get an Auth0 Client ID, Client Secret (for confidential backend clients), and configure your application's callback URL.</p>
+</li>
+<li>
+<p><strong>Configure social providers inside Auth0.</strong> Enable Google, Facebook, LinkedIn, etc. You may need to register your application with each provider and enter its Client ID and Client Secret into Auth0.</p>
+</li>
+<li>
+<p><strong>User opens your Angular application.</strong> You display separate buttons:</p>
+<ul>
+<li>Login with Google</li>
+<li>Login with Facebook</li>
+<li>Login with LinkedIn</li>
+</ul>
+</li>
+<li>
+<p><strong>User clicks Login with Google.</strong> App redirects the user to the same Auth0 authorization endpoint, specifying Google as the selected connection.</p>
+<p>For example:</p>
+<pre><code>https://YOUR_DOMAIN/authorize
+    ?client_id=YOUR_CLIENT_ID
+    &amp;connection=google
+    &amp;response_type=code
+</code></pre>
+</li>
+<li>
+<p><strong>Auth0 receives the request.</strong> It identifies the selected provider as Google and redirects the user to Google's login screen.</p>
+</li>
+<li>
+<p><strong>User authenticates with Google.</strong> Google sends the authorization response back to Auth0.</p>
+</li>
+<li>
+<p><strong>Auth0 validates the response.</strong> It handles the provider-specific token exchange and identity verification.</p>
+</li>
+<li>
+<p><strong>Auth0 redirects the user to your application's callback URL.</strong> It provides an authorization code.</p>
+</li>
+<li>
+<p><strong>Your application/backend completes the Auth0 authorization flow.</strong> It obtains the appropriate tokens or establishes the application session.</p>
+</li>
+<li>
+<p><strong>User is logged in.</strong> Your application uses the authenticated session to access protected backend APIs.</p>
+</li>
+</ol>
+<hr>
+<h1 id="google-identity-services-gis">Google Identity Services (GIS)</h1>
+<p>Google provides a <code>JavaScript library</code> called Google Identity Services (<code>GIS</code>).</p>
+<p>Google GIS allows the frontend to communicate directly with Google for authentication, but you should still have a backend in a production application.</p>
+<p>Step 1: Add the script in index.html</p>
+<pre><code class="language-html"><span class="hljs-tag">&lt;<span class="hljs-name">script</span> <span class="hljs-attr">src</span>=<span class="hljs-string">&quot;https://accounts.google.com/gsi/client&quot;</span>
+        <span class="hljs-attr">async</span> <span class="hljs-attr">defer</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">script</span>&gt;</span>
+</code></pre>
+<p>Step 2: Create a placeholder in your Login page HTML</p>
+<pre><code>&lt;div id=&quot;google-button&quot;&gt;&lt;/div&gt;
+</code></pre>
+<p>Step 3: Initialize Google button in Angular TypeScript or React.</p>
+<pre><code class="language-js"><span class="hljs-comment">// It tells Google: Render the official Google login button inside this particular HTML element.</span>
+
+google.<span class="hljs-property">accounts</span>.<span class="hljs-property">id</span>.<span class="hljs-title function_">renderButton</span>(
+  <span class="hljs-variable language_">document</span>.<span class="hljs-title function_">getElementById</span>(<span class="hljs-string">&#x27;google-button&#x27;</span>),
+  { <span class="hljs-attr">theme</span>: <span class="hljs-string">&#x27;outline&#x27;</span>, <span class="hljs-attr">size</span>: <span class="hljs-string">&#x27;large&#x27;</span> }
+);
+</code></pre>
+<h3 id="google-gis-flow">Google GIS flow</h3>
+<ol>
+<li>User clicks the Google login button.</li>
+<li>Google GIS handles the authentication interaction.</li>
+<li>Google <code>returns an ID Token (credential) directly to Web app</code>.</li>
+<li>Application sends that ID Token to your backend.</li>
+<li>Backend verifies the token's signature, issuer, audience and expiry.</li>
+<li>Backend identifies or creates the user in its database.</li>
+<li>Backend creates your application's session and returns a secure session cookie.</li>
+</ol>
+<hr>
+<h1 id="design-a-secure-frontend-architecture-for-an-enterprise-angular-application">Design a secure frontend architecture for an enterprise Angular application.</h1>
+<p>Suppose you are building an e-commerce application that handles:</p>
+<ul>
+<li>User login and authentication.</li>
+<li>Payment information.</li>
+<li>User profile and personal details.</li>
+<li>Multiple backend APIs.</li>
+<li>Multiple Angular Micro Frontends.</li>
+</ul>
+<p><strong>How would you secure the frontend application against XSS, CSRF, token theft and unauthorized API access?</strong></p>
+<h3 id="1-authentication-and-session-management">1. Authentication and session management</h3>
+<p>For an enterprise Angular application, I'd recommend:</p>
+<blockquote>
+<p>Angular + BFF (Backend for Frontend) + Backend authentication service + HttpOnly session cookie.</p>
+</blockquote>
+<h4 id="login-flow">Login flow</h4>
+<ol>
+<li>Angular sends login request</li>
+<li>BFF calls Authentication Service &amp; Auth service validate crendetials</li>
+<li>Authentication Service issues tokens - <code>Access Token (JWT)</code> and <code>Refreh Token</code></li>
+<li>BFF creates a <code>session</code></li>
+</ol>
+<ul>
+<li>BFF stores session information in Redis, including the user's identity and, if needed, the access<br>
+and refresh tokens. Tokens should be protected at rest.</li>
+</ul>
+<ol start="5">
+<li>BFF sends a session cookie with HttpOnly, Secure and SameSite settings.</li>
+<li>Browser automatically attaches the session cookie with subsequent request.</li>
+</ol>
+<pre><code>Set-Cookie: sessionId=xyz123;
+HttpOnly;
+Secure;
+SameSite=Lax;
+Path=/
+</code></pre>
+<h3 id="2-refresh-token-mechanism">2. Refresh token mechanism</h3>
+<ul>
+<li>Access token and refresh token are stored server-side.</li>
+<li>BFF uses the refresh token to obtain a new access token.</li>
+<li>Refresh only when the access token is close to expiry or has expired.</li>
+</ul>
+<h3 id="3-csrf-protection">3. CSRF protection</h3>
+<p>Suppose user logs in to an e-commerce application. The browser stores an authentication cookie.</p>
+<p>Now imagine the user visits a malicious website while still logged in.</p>
+<p>That website might try to trigger a request to your e-commerce application. Because cookies are automatically attached by the browser in eligible requests, the malicious website may cause an authenticated action.</p>
+<p>This is called <strong>Cross-Site Request Forgery (CSRF)</strong>.</p>
+<p>How to prevent it - Use multiple protections:</p>
+<p><strong>A. SameSite cookie</strong> -  <code>SameSite=Lax</code></p>
+<p><strong>B. CSRF token</strong> - The backend generates a CSRF token and makes it available to the frontend. Angular sends it in a custom header. Backend validates the token before processing the request.</p>
+<pre><code>X-CSRF-Token: abc123
+</code></pre>
+<h3 id="4-xss-cross-site-scripting-protection">4. XSS (Cross-Site Scripting) protection</h3>
+<p>Suppose an attacker submits this content in a product review:</p>
+<pre><code class="language-html"><span class="hljs-tag">&lt;<span class="hljs-name">script</span>&gt;</span><span class="language-javascript">
+  <span class="hljs-title function_">alert</span>(<span class="hljs-string">&#x27;Your session is compromised&#x27;</span>);
+</span><span class="hljs-tag">&lt;/<span class="hljs-name">script</span>&gt;</span>
+</code></pre>
+<p>If your application renders this content unsafely, the browser may execute the malicious JavaScript.</p>
+<p><strong>How to prevent XSS</strong></p>
+<ol>
+<li>Angular's template interpolation automatically escapes ordinary text.</li>
+<li>Avoid using innerHTML with untrusted content.</li>
+<li>Don't bypass Angular sanitization without a carefully reviewed reason.</li>
+<li>Validate and sanitize rich HTML content on the backend using an appropriate HTML sanitizer.</li>
+<li>Implement Content Security Policy (CSP).</li>
+</ol>
+<h3 id="5-payment-security">5. Payment security</h3>
+<p>For payment integration, <code>use a trusted payment gateway</code> such as Razorpay, Stripe or PayPal.</p>
+<blockquote>
+<p>Application send Payment Request - Backend - Transfer to Payment Gateway - Gateway process it - Backend verify result - Backend update order status.</p>
+</blockquote>
+<p>Also, avoid storing card numbers, CVV or other sensitive card data in your application. Use gateway-hosted/tokenized payment methods and follow applicable PCI DSS requirements.</p>
+<h3 id="6-securing-micro-frontend">6. Securing Micro Frontend</h3>
+<p>You should not independently implement login and token management inside every MFE.</p>
+<h4 id="a-centralized-authentication">A. Centralized authentication</h4>
+<ul>
+<li>Shell/BFF manages the authenticated session.</li>
+<li>All MFEs use the same application session through the browser cookie.</li>
+</ul>
+<h4 id="b-centralized-authorization">B. Centralized authorization</h4>
+<p>Shell can share the user's permission information with the MFEs.</p>
+<h4 id="c-mfe-specific-security">C. MFE-specific security</h4>
+<p>Every MFE should also follow these rules:</p>
+<ul>
+<li>Don't expose secrets in frontend environment files.</li>
+<li>Validate navigation and inputs.</li>
+<li>Use secure dependency versions.</li>
+</ul>
+<h4 id="d-shared-libraries">D. Shared libraries</h4>
+<p>You can maintain a shared Angular security library containing:</p>
+<ul>
+<li>Auth state service.</li>
+<li>Permission service.</li>
+<li>Common route guards.</li>
+<li>Common HTTP utilities.</li>
+</ul>
+<h3 id="7-unauthorized-api-access--rbac">7. Unauthorized API access – RBAC</h3>
+<p>Angular can <code>use route guards</code> to prevent unauthorized navigation. But backend authorization is mandatory.</p>
+<p>For example, a customer should not be able to retrieve another customer's order simply by changing the order ID in the URL.</p>
+<h3 id="8-api-security-and-bff">8. API security and BFF</h3>
+<p>The BFF's primary security benefits are:</p>
+<ul>
+<li>Keeps OAuth access and refresh tokens server-side.</li>
+<li>Applies authentication and authorization before forwarding requests.</li>
+<li>Can enforce rate limits and request validation.</li>
+<li>Can reduce the number of backend services directly exposed to the browser.</li>
+</ul>
+<h3 id="9-caching-and-sensitive-data">9. Caching and sensitive data</h3>
+<ul>
+<li>Can use Redis / CDN for public product Catalog</li>
+<li>Cache is for Product Categories</li>
+<li>Cache for User profile and Cart Information</li>
+<li>Avoid Cache for payment details</li>
+<li>Use server side session storage for authorization and session data</li>
+</ul>
+<h3 id="10-security-headers-and-dependency-management">10. Security headers and dependency management</h3>
+<p>Finally, implement security at the infrastructure and application levels.</p>
+<p>Important HTTP security headers include:</p>
+<ul>
+<li><code>Content-Security-Policy (CSP)</code>: Restricts where scripts, styles and other resources can load from.</li>
+<li><code>Strict-Transport-Security (HSTS)</code>: Forces HTTPS connections.</li>
+<li><code>X-Content-Type-Options</code>: Helps prevent MIME-type sniffing.</li>
+<li><code>frame-ancestors</code>: Restricts which websites can embed your application in an iframe.</li>
+</ul>
+<hr>
+<h2 id="follow-up-questions--">Follow Up Questions -</h2>
+<h3 id="suppose-the-users-session-is-valid-in-redis-but-the-jwt-access-token-stored-in-that-session-has-expired-what-will-yo-do">Suppose the user's session is valid in Redis, but the JWT access token stored in that session has expired. What will yo do?</h3>
+<p>Note - Normally the user should not be logged out just because the access token expires.</p>
+<ol>
+<li>When Angular sends request with session cookie.</li>
+<li>BFF retrieves session and checks access-token expiry.</li>
+<li>BFF calls Authentication Service using refresh token.</li>
+<li>Authentication Service validates and returns new tokens &amp; rotational refresh token as well.</li>
+<li>BFF updates tokens in Redis.</li>
+<li>BFF continues the original API request using the new access token.</li>
+<li>Angular receives the API response. No additional login required.</li>
+</ol>
+<p><strong>But there are some scenarios where User required Re-Login</strong> -</p>
+<ul>
+<li>User logged out from another device and the session was invalidated.</li>
+<li>Authentication service rejects the refresh request (might be server failure, user disabled etc).</li>
+</ul>
+<p>In those situations, <code>BFF invalidates the session and asks the user to login again</code>.</p>
+<hr>
+<h2 id="if-same-user-login-from-diff---diff-devices-tablet-mobile-browser-1-browser-2-how-login-and-session-will-work">If same User login from diff - diff devices (tablet, mobile, Browser 1, Browser 2). How login and session will work?</h2>
+<blockquote>
+<p>Same user - 4 Devices - 4 Request to backend - 4 Separate tokens -  4 Session creates</p>
+</blockquote>
+<ul>
+<li>Each device sends its own login request to the BFF.</li>
+<li>The Authentication Service validates each request independently.</li>
+<li>If Assuming all four requests are valid, authentication succeeds <code>four</code> times.</li>
+<li>Four Sessions will be created, Each device gets its own session. <code>S01 user1 Desktop, S02 user1 Mobile..</code></li>
+<li>Each browser/device receives its own session cookie.</li>
+<li>If Request comes from S01 Desktop - BFF uses the corresponding access token to call the required backend API.</li>
+<li>If User logout from Mobile only - BFF invalidates that mobile session only, rest remains active.</li>
+</ul>
+<p><strong>If Business requires to logout all</strong> -  then A separate &quot;<code>Log out from all devices</code>&quot; feature can invalidate all sessions associated with that user ID.</p>
+<hr>
+<h2 id="if-same-user-tries-to-login-from-same-browsers-5-tabs-at-the-same-time-and-there-is-no-any-existing-session-created">If same user tries to login from Same Browser's 5 tabs at the same time and there is no any existing session created?</h2>
+<p>BFF does not automatically know that these five requests belong to the same user or browser before authentication.</p>
+<p>If all five credentials are valid, the authentication service <code>could issue five sets of tokens</code>, and BFF could <code>create five sessions</code>.</p>
+<p>So yes, <strong>without additional coordination, duplicate sessions are possible</strong>.</p>
+<p>BFF can check Browser, IP address, User-agent, Browser / device characteristics but these are not reliable identifiers of a browser session.</p>
+<p>And BFF can recognize User ID only after successful authentication.</p>
+<h4 id="how-would-i-handle-this-in-a-production-application">How would I handle this in a production application?</h4>
+<p>In production, I would use <code>browser-level coordination</code> with <code>Web Locks</code> and <code>BroadcastChannel</code> to avoid simultaneous login attempts from multiple tabs.</p>
+<p>With above, I would <code>also implement server-side idempotency at the BFF</code> using a unique login-attempt key stored in Redis.</p>
+<p><strong>Browser Flow -</strong></p>
+<ul>
+<li>One Tab acquires a WebLock.</li>
+<li>It send request to BFF, BFF authenticate and create session.</li>
+<li>Browser receive this session.</li>
+<li>Tab broadcast this session 'LOGIN_SUCCESS' using BroadcastChannel.</li>
+<li>Other tabs receive the message and check their session through the BFF.</li>
+</ul>
+<p>One thing to notice that Browser check only for <code>lock name</code>, not the user account.</p>
+<p>If from One tab User1 login and from second tab User2 Login, so both will request for same lock.</p>
+<p>The browser does not know that User1 and User2 are different users. It only knows that both are requesting the same lock.</p>
+<hr>
+<h2 id="suppose-two-different-users-login-to-same-browsers-multiple-tabs-then-how-login-scenario-will-work">Suppose Two Different Users login to same Browser's Multiple tabs. Then how login scenario will work?</h2>
+<p><code>Multiple tabs share the same cookies</code> for the application origin. Therefore, if John logs in from Tab 1 and David logs in from Tab 2, setting a new session cookie for David can replace John's cookie in the shared browser cookie jar.</p>
+<p>You cannot maintain two independent authenticated identities for the same cookie scope in separate tabs simply by creating two sessions in Redis.</p>
+<p>If Genuinely Require by Business then It needs a different <strong>identity-isolation design</strong>.</p>
+<p>Example -  You cannot login your two Facebook account Or Gmail account in same Browser.</p>
+<p>Gmail provides A feature to <code>Add Another Account</code> that is exactly a identity-isolation design.</p>
+<p>Gmail supports multiple authenticated accounts in the same browser <code>by maintaining account-specific authentication contexts</code> rather than relying on one global application session.</p>
+<hr>
+
+            
+            
+        </body>
+        </html>

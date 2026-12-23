@@ -376,7 +376,7 @@ We can use `RxJS shareReplay(1)`.
 
 **In-flight Observable caching means** storing an ongoing `HTTP request Observable` so that if multiple components request the same API simultaneously, they can `share the same HTTP request` instead of triggering multiple server calls. We can achieve this using RxJS shareReplay(1).
 
-With In Cache Intercetor we can do like below - 
+With In Cache Interceptor we can do like below - 
 
 ```js
 private cache = new Map<string, Observable<any>>();
@@ -417,13 +417,13 @@ intercept(req: HttpRequest<any>, next: HttpHandler) {
 
 -------------
 
-# E commernce application system design
+# E commerce application system design
 
 I would design a Flipkart-like e-commerce application using `Angular Micro Frontend architecture` with Module Federation.
 
 Below are applications which I will create - 
 
-1. `Shell / Container`: Main application responsible for loading and integrating Micro Frontends.
+1. `Shell / Container`: Main application responsible for loading and integrating Micro Frontend.
 2. `Header & Navigation MFE`: Header, search bar, category navigation and cart icon.
 3. `Product Catalog MFE`: Product listing, product details, filters, sorting, pagination and virtual scrolling.
 4. `Cart MFE`: Cart details, quantity updates and price calculation.
@@ -721,7 +721,7 @@ The backend stores every notification in the database. Each notification has a u
 
 ------------
 
-# Design a large-scale Angular Dashboard
+# Question - Design a large-scale Angular Dashboard
 
 The dashboard has 10–15 widgets, such as sales, revenue, orders, customer analytics, and reports. Each widget loads data independently. Some APIs are slow, while others fail intermittently. Users can customize the dashboard by rearranging, adding, or removing widgets. The dashboard should perform well even with frequent data updates.
 
@@ -735,9 +735,9 @@ Each dashboard widget should work independently. One slow or failed API should n
 
 **What we cannot use - First Lets see those**
 
-`Promise.all()` - is not the best choice here because it rejects when one of the promises rejects
-`Promise.allSettled()` - waits for every promise to settle, then gives you individual success/failure results.
-`RxJS forkJoin()` - useful when you want to coordinate multiple HTTP requests, but it also waits for all requests to complete.
+`Promise.all()` - is not the best choice here because it rejects when one of the promises rejects  
+`Promise.allSettled()` - waits for every promise to settle, then gives you individual success/failure results.  
+`RxJS forkJoin()` - useful when you want to coordinate multiple HTTP requests, but it also waits for all requests to complete.  
 
 So Best approach is - **independent subscriptions using Angular HttpClient and RxJS**.
 
@@ -792,14 +792,14 @@ Angular Signals or NgRx update the corresponding UI reactively.
 
 ## Will we call 100 Apis for 100 Widgets at once?
 
-### concurrency limit
+### Concurrency limit
 
 If we have 100 widgets, I `would not necessarily fire 100 API requests` simultaneously. I would introduce a request **concurrency limit**.
 
 Suppose we have 100 widgets and set the maximum concurrency to 10. We can use `mergeMap() with a concurrency parameter`.
 
 ```
-Operator	          Behaviour
+Operator	          Behavior
 mergeMap()	        Executes requests concurrently
 mergeMap(fn, 10)	  Maximum 10 concurrent requests
 concatMap()       	Executes one request at a time
@@ -853,7 +853,7 @@ The backend decides which widgets should appear, their order, type, name, descri
 
 **One Limitation with @defer -**
 
-There is one limitation: `Angular's @defer blocks are compiled at build time`. You `cannot` dynamically construct an @defer block based on a backend Boolean property. But you can use dynamic component rendering and Intersection Observer to achieve the same lazy-loading behaviour.
+There is one limitation: `Angular's @defer blocks are compiled at build time`. You `cannot` dynamically construct an @defer block based on a backend Boolean property. But you can use dynamic component rendering and Intersection Observer to achieve the same lazy-loading behavior.
 
 **How do we render components dynamically?**
 
@@ -907,3 +907,127 @@ async loadWidget() {
 ```
 
 -------------
+
+# Question: Design an Angular application with a large, dynamic data table
+
+You are building an enterprise Angular application that **displays 50,000+ records in a data table.**
+
+Features - Pagination, Sorting, Filtering, Multiple Columns filter combined, Show hide columns, Can select multiple rows, Export Selected Rows to CSV. The table should perform well without freezing the browser.
+
+### Handling 50,000+ records
+
+I would implement server-side pagination. When the user moves to page 2, Angular requests the next 50 records.
+
+### Server-side sorting and filtering
+
+Instead of filtering the data in Angular, send the filters to the backend. Also send Selected Sorting Order and Sorting Column name.
+```
+GET /api/users?page=1&limit=50&department=IT&status=active&salaryMin=50000&sortBy=name&sortOrder=asc
+```
+**For multiple filters**, you can maintain `filter state` using Angular Signals, a service or NgRx.
+
+Whenever filters change:
+- Reset pagination to page 1.
+- Call the API with the updated filters.
+- Display the new results.
+
+### Show/hide and rearrange columns
+
+I would maintain a configurable column definition.
+
+```js
+columns = [
+  { field: 'name', label: 'Name', visible: true },
+  { field: 'email', label: 'Email', visible: false }
+];
+```
+
+- For show/hide, provide checkboxes.  
+- For rearranging columns, use Angular CDK Drag and Drop.
+
+### Selecting rows across multiple pages
+
+Suppose the user selects five `records on page 1`, `navigates to page 2` and selects another five. So need maintain a global Set of selected record IDs`.
+
+
+### Export selected records to Excel or CSV
+
+Send selected IDs to the backend, Backend generates the CSV or Excel file. Frontend downloads the generated file.
+
+---------------------
+
+# Question: Design a reusable Global Search system in Angular
+
+You are building an enterprise application with multiple modules (Users, Products, Orders, Reports).
+
+The requirement is to implement a global search functionality in the application.
+
+**Requirements** - Search across multiple modules from a single search box, Display suggestions while the user types, Handle slow APIs, Allow users to navigate directly to the selected result, Support recent searches.
+
+### Architecture
+
+We would create `MFE` architecture to design this System. Where User, Products, Order and Reports will be Remote App.
+
+I would `keep Header as a Shared Component directly inside Shell application`.
+
+### Design Search Box
+
+To design search box we need below components - 
+
+- debounceTime(300), distinctUntilChanged
+- filter() - allows only queries with at least three characters.
+- switchMap() calls the search API (the previous inner subscription is cancelled when a new search term arrives)
+
+### Unified search API
+
+The unified Search API can query different backend services (Like user services, product services etc.) or a dedicated search index such as Elasticsearch/OpenSearch.
+
+### Handling slow APIs and loading indicators
+
+We can display Loader inside Dropdown Area while data is fetching. In case Error occurred, We can show Error Message below Search box.
+
+### How many suggestions should we fetch?
+
+For an autocomplete dropdown, I would generally start with 10–20 suggestions. Because Users generally want quick suggestions, not complete search results.
+
+The backend handles searching across the modules and `returns the top 20 relevant results`.
+
+For more results, provide a `View all results option` that navigates to a dedicated search results page. That page can support pagination, filters and sorting.
+
+### Navigate to the correct MFE
+
+To Route correct MFE application, the backend must return the `entity type and navigation information` along with the search result. Otherwise, the frontend won't know whether the result belongs to Users, Products, Orders or Reports.
+
+```json
+{
+  "results": [
+    {
+      "id": "U101",
+      "title": "John Smith",
+      "type": "user", // it will help to identify Module
+      "subtitle": "john@example.com",
+      "route": "/users/U101" // Navigation route
+    },
+    {
+      "id": "P201",
+      "title": "John Player",
+      "type": "product",
+      "subtitle": "Sports Equipment",
+      "route": "/products/P201"
+    }
+  ],
+  "total": 2
+}
+```
+
+### Implementing recent searches
+
+I would store a search in recent history when the user selects a result, rather than every time they type a search term.
+
+When the user focuses the search input without typing anything, We will call search-history api to get that data and show that in dropdown.
+
+Provide a Clear History option.
+
+Apply access control so users cannot retrieve other users' history.
+
+--------------------
