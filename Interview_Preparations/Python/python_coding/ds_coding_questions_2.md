@@ -1,4 +1,4 @@
-## Find Higest Frequency and If two numbers have same freq then return smaller one. 
+## Find Highest Frequency and If two numbers have same freq then return smaller one. 
 
 ```
 nums = [1, 3, 2, 3, 4, 1, 3, 2, 2]

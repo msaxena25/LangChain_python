@@ -20,7 +20,7 @@ logging (Log tool calls, inputs, outputs, errors, and state transitions) to make
 
 > *"What is the Model Context Protocol (MCP), and how does it help when connecting agents to enterprise tools and data?"*
 
-**MCP means - Connect Model with external context with a stadard protocol.**
+**MCP means - Connect Model with external context with a standard protocol.**
 
 `MCP (Model Context Protocol)` is an open standard that allows AI applications and agents to connect with external tools, databases, APIs, and enterprise systems in a standardized way.
 
@@ -391,7 +391,7 @@ For example, in a Vendor Quotation Intelligence System, traditional RAG can answ
 
 I would follow these steps:
 
-1. **Define the objective:** Identify what domain-specific behaviour or knowledge the model needs to learn.
+1. **Define the objective:** Identify what domain-specific behavior or knowledge the model needs to learn.
 2. **Prepare the dataset:** Collect domain-specific data, such as healthcare, banking, or vendor quotation data.
 3. **Data preprocessing:** Clean the data, remove duplicates, handle missing values, and convert it into the required training format.
 4. **Choose a pre-trained model:** Select a suitable base model, such as Llama or Mistral.
@@ -403,7 +403,7 @@ I would follow these steps:
 
 > *Why are LLM-based applications more difficult to test compared to traditional applications?*
 
-One of the biggest challenges in testing LLM-based applications is their **non-deterministic behaviour**.
+One of the biggest challenges in testing LLM-based applications is their **non-deterministic behavior**.
 
 In traditional software, the same input generally produces the same output whether we execute the same operation once or a thousand times.
 

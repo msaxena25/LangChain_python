@@ -658,7 +658,7 @@ Here is the complete **end-to-end RAG architecture sequence**, from document ing
 
 ## Question -  Incorporate Human Feedback
 
-Suppose we have **implemented a feedback mechanism** in our RAG-based application where users can like or dislike AI-generated responses. If a user dislikes a response, **how would you capture that feedback, identify the reason behind the poor respons**e, and improve the system so that similar incorrect or irrelevant responses are less likely to occur in the future?"
+Suppose we have **implemented a feedback mechanism** in our RAG-based application where users can like or dislike AI-generated responses. If a user dislikes a response, **how would you capture that feedback, identify the reason behind the poor response**, and improve the system so that similar incorrect or irrelevant responses are less likely to occur in the future?"
 
 ### feedback-driven continuous improvement mechanism
 

@@ -420,7 +420,7 @@ I would automate these evaluations as regression tests and run them whenever I c
 
 ------
 
-## What is forward propagation and backpropagation? OR How training actually works?
+## What is forward propagation and back propagation? OR How training actually works?
 
 **Forward propagation** is the process of `passing input data through neural network layers to generate predictions`.
 

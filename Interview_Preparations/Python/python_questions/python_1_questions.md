@@ -72,7 +72,7 @@ b = copy.deepcopy(a) # Deep Copy
 4. `next()`: Returns the next value from an iterator. When exhausted, it raises StopIteration (not StopException).
 
 ```py
-my_list = [10, 20, 30] # Interable
+my_list = [10, 20, 30] # Iterable
 
 iterator = iter(my_list) # Iterator
 print(next(iterator))  # 10
